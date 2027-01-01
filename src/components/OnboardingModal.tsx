@@ -1,4 +1,4 @@
-import { Check, Sparkles } from 'lucide-react';
+import { Check, Search, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../services/api';
 import type { Track } from '../types/music';
@@ -10,23 +10,36 @@ interface OnboardingModalProps {
   onSkip: () => void;
 }
 
-const LANGUAGES = ['English', 'Hindi', 'Punjabi', 'Tamil', 'Telugu', 'Korean', 'Japanese', 'Spanish', 'Arabic', 'French'];
-const GENRES = ['Pop', 'Bollywood', 'Hip-Hop', 'Punjabi Pop', 'Indie', 'Lo-Fi', 'Rock', 'Electronic', 'R&B', 'Devotional'];
+const LANGUAGES = [
+  'English', 'Hindi', 'Telugu', 'Tamil', 'Punjabi', 'Kannada', 'Malayalam',
+  'Marathi', 'Bengali', 'Gujarati', 'Bhojpuri', 'Haryanvi', 'Urdu',
+  'Spanish', 'Korean', 'Japanese', 'French', 'Portuguese', 'Arabic',
+  'German', 'Italian', 'Turkish', 'Indonesian', 'Russian', 'Mandarin', 'Swahili',
+];
+
+const GENRES = [
+  'Pop', 'Hip-Hop / Rap', 'R&B', 'Bollywood', 'Tollywood', 'Kollywood',
+  'Punjabi Pop', 'Indie', 'Lo-Fi', 'Rock', 'Electronic / EDM', 'House',
+  'Phonk', 'Workout / Gym', 'Romantic', 'Chill', 'Sad Vibes', 'Party',
+  'Reggaeton', 'Afrobeats', 'K-Pop', 'J-Pop', 'Country', 'Jazz',
+  'Classical', 'Metal', 'Acoustic', 'Devotional',
+];
+
 const ARTISTS = [
-  'Arijit Singh',
-  'The Weeknd',
-  'Diljit Dosanjh',
-  'Anirudh Ravichander',
-  'Pritam',
-  'Taylor Swift',
-  'Karan Aujla',
-  'Drake',
-  'BTS',
-  'Shreya Ghoshal',
-  'AP Dhillon',
-  'Billie Eilish',
-  'A.R. Rahman',
-  'Bad Bunny',
+  'The Weeknd', 'Taylor Swift', 'Drake', 'Kendrick Lamar', 'Billie Eilish',
+  'Dua Lipa', 'Bruno Mars', 'Ariana Grande', 'Ed Sheeran', 'Sabrina Carpenter',
+  'SZA', 'Travis Scott', 'Future', 'Post Malone', 'Coldplay', 'Imagine Dragons',
+  'Olivia Rodrigo', 'Eminem', 'Kanye West', 'Justin Bieber', 'Doja Cat', 'Lana Del Rey',
+  'Frank Ocean', 'Metro Boomin', 'Fred again..', 'Calvin Harris', 'Martin Garrix',
+  'Bad Bunny', 'Karol G', 'Peso Pluma', 'Shakira', 'J Balvin',
+  'BTS', 'BLACKPINK', 'NewJeans', 'Stray Kids', 'Jungkook', 'Fujii Kaze', 'YOASOBI',
+  'Burna Boy', 'Rema', 'Wizkid', 'Tems',
+  'Anirudh Ravichander', 'A.R. Rahman', 'Sid Sriram', 'Devi Sri Prasad', 'Thaman S',
+  'Yuvan Shankar Raja', 'G.V. Prakash', 'Sushin Shyam', 'Harris Jayaraj',
+  'Arijit Singh', 'Shreya Ghoshal', 'Pritam', 'Atif Aslam', 'KK', 'Sonu Nigam',
+  'Sunidhi Chauhan', 'Armaan Malik', 'Darshan Raval', 'Jubin Nautiyal',
+  'Diljit Dosanjh', 'Karan Aujla', 'AP Dhillon', 'Sidhu Moose Wala', 'Shubh', 'Honey Singh',
+  'Badshah', 'Divine', 'Seedhe Maut', 'Krsna', 'Prateek Kuhad', 'Anuv Jain',
 ];
 
 export function OnboardingModal({ initial, onComplete, onSkip }: OnboardingModalProps) {
@@ -35,7 +48,9 @@ export function OnboardingModal({ initial, onComplete, onSkip }: OnboardingModal
   const [languages, setLanguages] = useState<string[]>(initial.languages);
   const [genres, setGenres] = useState<string[]>(initial.genres);
   const [artists, setArtists] = useState<string[]>(initial.artists);
-  const [customArtist, setCustomArtist] = useState('');
+  const [artistQuery, setArtistQuery] = useState('');
+  const [liveArtists, setLiveArtists] = useState<string[]>([]);
+  const [searchingArtists, setSearchingArtists] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -48,15 +63,44 @@ export function OnboardingModal({ initial, onComplete, onSkip }: OnboardingModal
     return () => window.removeEventListener('keydown', onKey);
   }, [onSkip]);
 
+  // Live catalog search so users can pick any artist from Spotify/global catalogs (millions of names)
+  useEffect(() => {
+    const q = artistQuery.trim();
+    if (step !== 3 || q.length < 2) {
+      setLiveArtists([]);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setSearchingArtists(true);
+      void api
+        .search(q)
+        .then((res) => {
+          const found = res.artists.map((a) => a.name).filter(Boolean);
+          setLiveArtists([...new Set(found)]);
+        })
+        .catch(() => {})
+        .finally(() => setSearchingArtists(false));
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [artistQuery, step]);
+
   const toggle = (list: string[], setList: (v: string[]) => void, item: string) => {
     setList(list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
   };
 
+  const addCustomArtist = () => {
+    const name = artistQuery.trim();
+    if (!name) return;
+    setArtists((prev) => [...new Set([...prev, name])]);
+    setArtistQuery('');
+    setLiveArtists([]);
+  };
+
   const finish = async () => {
     setLoading(true);
-    const chosenLangs = languages.length ? languages : ['English', 'Hindi'];
-    const chosenGenres = genres.length ? genres : ['Pop', 'Indie'];
-    const chosenArtists = artists.length ? artists : ['The Weeknd', 'Arijit Singh'];
+    const chosenLangs = languages.length ? languages : ['English'];
+    const chosenGenres = genres.length ? genres : ['Pop', 'Hip-Hop / Rap'];
+    const chosenArtists = artists.length ? artists : ['The Weeknd', 'Taylor Swift', 'Drake'];
     try {
       const res = await api.personalizedFeed(chosenLangs, chosenGenres, chosenArtists);
       onComplete({ languages: chosenLangs, genres: chosenGenres, artists: chosenArtists }, res.tracks);
@@ -67,6 +111,10 @@ export function OnboardingModal({ initial, onComplete, onSkip }: OnboardingModal
     }
   };
 
+  const visibleArtists = artistQuery.trim().length >= 2
+    ? [...new Set([...artists.filter((a) => a.toLowerCase().includes(artistQuery.toLowerCase())), ...liveArtists, ...ARTISTS.filter((a) => a.toLowerCase().includes(artistQuery.toLowerCase()))])]
+    : [...new Set([...artists, ...ARTISTS])];
+
   return (
     <div
       ref={sheetRef}
@@ -75,19 +123,18 @@ export function OnboardingModal({ initial, onComplete, onSkip }: OnboardingModal
       aria-label="Personalize Muzic"
       tabIndex={-1}
       className="mz-sheet"
-      style={{ padding: 20, justifyContent: 'space-between', gap: 18 }}
+      style={{ padding: 16, display: 'flex', flexDirection: 'column', overflow: 'hidden', gap: 12 }}
     >
-      <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--accent-ink)' }}>
+      <div style={{ flexShrink: 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+          <span style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--accent-ink)', minWidth: 0 }}>
             <Sparkles size={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />
-            PERSONALIZE YOUR MUZIC ({step}/3)
+            PERSONALIZE MUZIC ({step}/3)
           </span>
-          <button className="mz-ghost-btn" onClick={onSkip}>Skip</button>
+          <button className="mz-ghost-btn" style={{ flexShrink: 0 }} onClick={onSkip}>Skip</button>
         </div>
 
-        {/* 3-Segment Electric Lime Progress Bar */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginBottom: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginBottom: 12 }}>
           {[1, 2, 3].map((idx) => (
             <div
               key={idx}
@@ -102,112 +149,114 @@ export function OnboardingModal({ initial, onComplete, onSkip }: OnboardingModal
           ))}
         </div>
 
-        <div key={step} className="mz-page-enter">
-          {step === 1 && (
-            <>
-              <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>Which languages do you listen to?</h1>
-              <p style={{ margin: '6px 0 16px', fontSize: 13, color: 'var(--text-muted)' }}>
-                Your Daylist & Quick Picks are customized from the languages you pick — never generic.
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9 }}>
-                {LANGUAGES.map((l) => (
-                  <button
-                    key={l}
-                    className="mz-ghost-btn"
-                    data-active={languages.includes(l)}
-                    style={{ padding: '10px 15px', fontSize: 13 }}
-                    onClick={() => toggle(languages, setLanguages, l)}
-                  >
-                    {languages.includes(l) && <Check size={13} />} {l}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {step === 2 && (
-            <>
-              <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>Pick your favorite genres</h1>
-              <p style={{ margin: '6px 0 16px', fontSize: 13, color: 'var(--text-muted)' }}>
-                Muzic generates separate Genre Mixes and a rotating Daylist around your moods.
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9 }}>
-                {GENRES.map((g) => (
-                  <button
-                    key={g}
-                    className="mz-ghost-btn"
-                    data-active={genres.includes(g)}
-                    style={{ padding: '10px 15px', fontSize: 13 }}
-                    onClick={() => toggle(genres, setGenres, g)}
-                  >
-                    {genres.includes(g) && <Check size={13} />} {g}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {step === 3 && (
-            <>
-              <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>Choose favorite artists</h1>
-              <p style={{ margin: '6px 0 12px', fontSize: 13, color: 'var(--text-muted)' }}>
-                Pick a few artists or type your own so your first Daylist starts ready for you.
-              </p>
-              <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+        {step === 1 && (
+          <>
+            <h1 style={{ margin: 0, fontSize: 21, fontWeight: 800 }}>Which languages do you listen to?</h1>
+            <p style={{ margin: '5px 0 0', fontSize: 12.5, color: 'var(--text-muted)' }}>
+              Saved on your device — only asked once on first open ({languages.length} selected).
+            </p>
+          </>
+        )}
+        {step === 2 && (
+          <>
+            <h1 style={{ margin: 0, fontSize: 21, fontWeight: 800 }}>Pick your favorite genres</h1>
+            <p style={{ margin: '5px 0 0', fontSize: 12.5, color: 'var(--text-muted)' }}>
+              Builds separate Genre Mixes and a rotating Daylist ({genres.length} selected).
+            </p>
+          </>
+        )}
+        {step === 3 && (
+          <>
+            <h1 style={{ margin: 0, fontSize: 21, fontWeight: 800 }}>Choose favorite artists</h1>
+            <p style={{ margin: '5px 0 10px', fontSize: 12.5, color: 'var(--text-muted)' }}>
+              Pick below or search any artist worldwide ({artists.length} selected).
+            </p>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+                <Search size={14} color="var(--text-muted)" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
                 <input
                   className="mz-input"
-                  aria-label="Custom artist name"
-                  placeholder="Add any artist name…"
-                  value={customArtist}
-                  onChange={(e) => setCustomArtist(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && customArtist.trim()) {
-                      setArtists((a) => [...new Set([...a, customArtist.trim()])]);
-                      setCustomArtist('');
-                    }
-                  }}
+                  aria-label="Search or add any artist name"
+                  placeholder="Search any artist (millions live)…"
+                  style={{ paddingLeft: 34 }}
+                  value={artistQuery}
+                  onChange={(e) => setArtistQuery(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') addCustomArtist(); }}
                 />
-                <button
-                  className="mz-ghost-btn"
-                  onClick={() => {
-                    if (!customArtist.trim()) return;
-                    setArtists((a) => [...new Set([...a, customArtist.trim()])]);
-                    setCustomArtist('');
-                  }}
-                >
-                  Add
-                </button>
               </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {[...new Set([...ARTISTS, ...artists])].map((a) => (
-                  <button
-                    key={a}
-                    className="mz-ghost-btn"
-                    data-active={artists.includes(a)}
-                    style={{ padding: '9px 14px', fontSize: 12.5 }}
-                    onClick={() => toggle(artists, setArtists, a)}
-                  >
-                    {artists.includes(a) && <Check size={12} />} {a}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
+              <button className="mz-ghost-btn" style={{ flexShrink: 0 }} onClick={addCustomArtist}>
+                Add
+              </button>
+            </div>
+            {searchingArtists && (
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>Searching global artists…</div>
+            )}
+          </>
+        )}
       </div>
 
-      <div style={{ display: 'flex', gap: 10 }}>
+      <div key={step} className="mz-page-enter" style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: 8 }}>
+        {step === 1 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {LANGUAGES.map((l) => (
+              <button
+                key={l}
+                className="mz-ghost-btn"
+                data-active={languages.includes(l)}
+                style={{ padding: '9px 13px', fontSize: 12.5 }}
+                onClick={() => toggle(languages, setLanguages, l)}
+              >
+                {languages.includes(l) && <Check size={12} />} {l}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {step === 2 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {GENRES.map((g) => (
+              <button
+                key={g}
+                className="mz-ghost-btn"
+                data-active={genres.includes(g)}
+                style={{ padding: '9px 13px', fontSize: 12.5 }}
+                onClick={() => toggle(genres, setGenres, g)}
+              >
+                {genres.includes(g) && <Check size={12} />} {g}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {step === 3 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {visibleArtists.map((a) => (
+              <button
+                key={a}
+                className="mz-ghost-btn"
+                data-active={artists.includes(a)}
+                style={{ padding: '8px 13px', fontSize: 12.5 }}
+                onClick={() => toggle(artists, setArtists, a)}
+              >
+                {artists.includes(a) && <Check size={12} />} {a}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', gap: 10, flexShrink: 0, paddingTop: 4 }}>
         {step > 1 && (
-          <button className="mz-ghost-btn" style={{ flex: 1, padding: 13 }} onClick={() => setStep((s) => (s === 3 ? 2 : 1))}>
+          <button className="mz-ghost-btn" style={{ flex: 1, padding: 12 }} onClick={() => setStep((s) => (s === 3 ? 2 : 1))}>
             Back
           </button>
         )}
         {step < 3 ? (
-          <button className="mz-pill-btn" style={{ flex: 2, padding: 13 }} onClick={() => setStep((s) => (s === 1 ? 2 : 3))}>
+          <button className="mz-pill-btn" style={{ flex: 2, padding: 12 }} onClick={() => setStep((s) => (s === 1 ? 2 : 3))}>
             Continue
           </button>
         ) : (
-          <button className="mz-pill-btn" style={{ flex: 2, padding: 13 }} disabled={loading} onClick={finish}>
+          <button className="mz-pill-btn" style={{ flex: 2, padding: 12 }} disabled={loading} onClick={finish}>
             {loading ? 'Building Your Custom Mixes…' : 'Build My Muzic Feed'}
           </button>
         )}

@@ -70,8 +70,9 @@ class MainActivity : Activity() {
                 allowFileAccess = false
                 allowContentAccess = true
                 cacheMode = WebSettings.LOAD_DEFAULT
-                useWideViewPort = true
-                loadWithOverviewMode = true
+                useWideViewPort = false
+                loadWithOverviewMode = false
+                textZoom = 100
                 setSupportZoom(false)
                 userAgentString = "$userAgentString MuzicAndroid/1.0"
             }
@@ -186,7 +187,13 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onPause() {
+        CookieManager.getInstance().flush()
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        CookieManager.getInstance().flush()
         dlPool.shutdownNow()
         if (this::server.isInitialized) server.stop()
         if (this::webView.isInitialized) webView.destroy()

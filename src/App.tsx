@@ -15,6 +15,7 @@ import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { api } from './services/api';
 import type { ArtistSummary, PlaylistSummary, Track } from './types/music';
+import { checkForAppUpdate, type UpdateCheckResult } from './utils/updateCheck';
 
 export function App() {
   const [page, setPage] = useState<SubPage>('home');
@@ -27,6 +28,7 @@ export function App() {
   const [feedTracks, setFeedTracks] = useState<Track[]>([]);
   const [trendingArtists, setTrendingArtists] = useState<ArtistSummary[]>([]);
   const [trendingPlaylists, setTrendingPlaylists] = useState<PlaylistSummary[]>([]);
+  const [availableUpdate, setAvailableUpdate] = useState<UpdateCheckResult | null>(null);
 
   const store = useMuzicStore(feedTracks);
   const player = useAudioPlayer((track, listenedMs, skipped) => {
@@ -53,6 +55,9 @@ export function App() {
 
   useEffect(() => {
     void loadHome();
+    void checkForAppUpdate()
+      .then((res) => { if (res.hasUpdate) setAvailableUpdate(res); })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -93,6 +98,39 @@ export function App() {
         />
 
         <main className="mz-scroll" inert={anyOverlayOpen || undefined}>
+          {availableUpdate && (
+            <div
+              className="mz-card"
+              style={{
+                marginBottom: 10,
+                padding: '9px 11px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+                borderColor: 'var(--accent-ink-soft)',
+                background: 'var(--accent-soft)',
+              }}
+            >
+              <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--accent-contrast)' }}>
+                Update v{availableUpdate.latestVersion} ready
+              </span>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <a
+                  href={availableUpdate.downloadUrl}
+                  download="Muzic-universal.apk"
+                  className="mz-pill-btn"
+                  style={{ minHeight: 30, padding: '4px 12px', fontSize: 11.5, textDecoration: 'none' }}
+                >
+                  Update
+                </a>
+                <button className="mz-ghost-btn" style={{ minHeight: 30, padding: '4px 10px', fontSize: 11.5 }} onClick={() => setAvailableUpdate(null)}>
+                  Later
+                </button>
+              </div>
+            </div>
+          )}
           <div key={page} className="mz-page-enter">
             {page === 'home' && (
               <HomePage
@@ -132,6 +170,8 @@ export function App() {
             {page === 'explore' && (
               <ExplorePage
                 initialArtist={exploreSeed}
+                preferredArtists={store.onboarding.artists}
+                trendingArtists={trendingArtists}
                 activeVideoId={player.state.current?.videoId}
                 likedIds={store.likedIds}
                 onPlayTrack={player.playTrack}

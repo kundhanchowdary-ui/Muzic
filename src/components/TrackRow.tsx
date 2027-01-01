@@ -18,10 +18,12 @@ export function TrackRow({ track, active, liked, onPlay, onToggleLike, onAddToQu
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: '48px minmax(0, 1fr) auto auto auto',
+        gridTemplateColumns: '44px minmax(0, 1fr) auto auto auto',
         alignItems: 'center',
-        gap: 8,
-        padding: '7px 8px',
+        gap: 4,
+        padding: '7px 6px',
+        maxWidth: '100%',
+        overflow: 'hidden',
         borderRadius: 14,
         background: active ? 'var(--accent-soft)' : 'rgba(255, 255, 255, 0.46)',
         border: active ? '1px solid var(--accent-ink-soft)' : '1px solid rgba(45, 118, 184, 0.12)',
@@ -32,7 +34,7 @@ export function TrackRow({ track, active, liked, onPlay, onToggleLike, onAddToQu
       <button
         onClick={onPlay}
         aria-label={`Play ${track.title}`}
-        style={{ position: 'relative', width: 48, height: 48, padding: 0, borderRadius: 10, overflow: 'hidden' }}
+        style={{ position: 'relative', width: 44, height: 44, padding: 0, borderRadius: 10, overflow: 'hidden', flexShrink: 0 }}
       >
         <img
           src={track.artwork || 'https://placehold.co/96x96/CBE9FF/0A2540?text=M'}
@@ -77,8 +79,8 @@ export function TrackRow({ track, active, liked, onPlay, onToggleLike, onAddToQu
       <button
         onClick={onToggleLike}
         style={{
-          width: 34,
-          height: 34,
+          width: 30,
+          height: 30,
           display: 'grid',
           placeItems: 'center',
           borderRadius: '50%',
@@ -87,24 +89,24 @@ export function TrackRow({ track, active, liked, onPlay, onToggleLike, onAddToQu
         title="Like"
         aria-label={`Like ${track.title}`}
       >
-        <Heart size={16} fill={liked ? 'var(--accent)' : 'none'} stroke={liked ? 'var(--accent-ink)' : 'currentColor'} />
+        <Heart size={15} fill={liked ? 'var(--accent)' : 'none'} stroke={liked ? 'var(--accent-ink)' : 'currentColor'} />
       </button>
       <button
         onClick={onAddToQueue}
-        style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', borderRadius: '50%', color: 'var(--text-muted)' }}
+        style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: '50%', color: 'var(--text-muted)' }}
         title="Add to queue"
         aria-label={`Queue ${track.title}`}
       >
-        <ListPlus size={16} />
+        <ListPlus size={15} />
       </button>
       <a
         href={api.downloadUrl(track)}
         download
-        style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', borderRadius: '50%', color: 'var(--text-muted)' }}
+        style={{ width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: '50%', color: 'var(--text-muted)' }}
         title="Download"
         aria-label={`Download ${track.title}`}
       >
-        <Download size={15} />
+        <Download size={14} />
       </a>
     </div>
   );

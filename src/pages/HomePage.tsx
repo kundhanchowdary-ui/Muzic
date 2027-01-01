@@ -42,14 +42,14 @@ export function HomePage(props: HomePageProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--accent-ink)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
             {greeting}
           </div>
           <h1 style={{ margin: '2px 0 0', fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em' }}>Muzic</h1>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
           <button className="mz-ghost-btn" onClick={props.onOpenSync}>
             Sync Spotify
           </button>

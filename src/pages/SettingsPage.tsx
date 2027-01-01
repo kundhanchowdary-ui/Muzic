@@ -1,8 +1,9 @@
-import { AudioLines, Plus, Sliders, Smartphone, Sparkles } from 'lucide-react';
+import { AudioLines, Plus, RefreshCw, Sliders, Smartphone, Sparkles } from 'lucide-react';
 import { useState, type PointerEvent } from 'react';
 import { EQ_PRESETS } from '../hooks/useAudioPlayer';
 import { api } from '../services/api';
 import type { AddonSource, AudioRemixMode, StreamQuality } from '../types/music';
+import { APK_DOWNLOAD_URL, CURRENT_APP_VERSION, checkForAppUpdate } from '../utils/updateCheck';
 
 interface SettingsPageProps {
   playerStyle: 'classic' | 'vinyl' | 'halo';
@@ -32,6 +33,23 @@ export function SettingsPage(props: SettingsPageProps) {
   const [addonUrl, setAddonUrl] = useState('');
   const [addonError, setAddonError] = useState<string | null>(null);
   const [probing, setProbing] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateMsg, setUpdateMsg] = useState<string | null>(null);
+  const [updateUrl, setUpdateUrl] = useState<string>(APK_DOWNLOAD_URL);
+
+  const runUpdateCheck = async () => {
+    setCheckingUpdate(true);
+    setUpdateMsg(null);
+    try {
+      const res = await checkForAppUpdate();
+      setUpdateUrl(res.downloadUrl);
+      setUpdateMsg(res.hasUpdate ? `New version v${res.latestVersion} available!` : `You're up to date (v${res.currentVersion}).`);
+    } catch {
+      setUpdateMsg('Could not check updates right now.');
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
 
   const registerAddon = async () => {
     setAddonError(null);
@@ -90,19 +108,27 @@ export function SettingsPage(props: SettingsPageProps) {
         </button>
       </section>
 
-      <section className="mz-card" style={{ padding: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-        <div>
-          <strong style={{ fontSize: 14 }}>Android App (APK)</strong>
-          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Direct download of Muzic-universal.apk</div>
+      <section className="mz-card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <div style={{ minWidth: 0, flex: '1 1 160px' }}>
+            <strong style={{ fontSize: 14 }}>Android App (v{CURRENT_APP_VERSION})</strong>
+            <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Download Muzic-universal.apk or check updates</div>
+          </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <button className="mz-ghost-btn" style={{ minHeight: 36 }} disabled={checkingUpdate} onClick={() => void runUpdateCheck()}>
+              <RefreshCw size={13} /> {checkingUpdate ? 'Checking…' : 'Check'}
+            </button>
+            <a
+              href={updateUrl}
+              download="Muzic-universal.apk"
+              className="mz-pill-btn"
+              style={{ padding: '8px 14px', minHeight: 36, textDecoration: 'none', flexShrink: 0 }}
+            >
+              <Smartphone size={13} /> Download
+            </a>
+          </div>
         </div>
-        <a
-          href="https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk"
-          download="Muzic-universal.apk"
-          className="mz-pill-btn"
-          style={{ padding: '8px 14px', minHeight: 38, textDecoration: 'none', flexShrink: 0 }}
-        >
-          <Smartphone size={13} /> Download
-        </a>
+        {updateMsg && <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-ink)' }}>{updateMsg}</div>}
       </section>
 
       <section className="mz-card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>

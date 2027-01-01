@@ -1,5 +1,6 @@
 import { Cpu, Dumbbell, Lock, Scale, ShieldCheck, Smartphone, Sparkles, UserCheck } from 'lucide-react';
 import { APP_CONFIG } from '../config/appConfig';
+import { APK_DOWNLOAD_URL, CURRENT_APP_VERSION } from '../utils/updateCheck';
 
 export function AboutPage() {
   return (
@@ -13,13 +14,13 @@ export function AboutPage() {
           borderColor: 'rgba(63,130,0,0.32)',
         }}
       >
-        <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 12 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
           <img
             src="/developer-kundan.jpg"
             alt="P. Kundan Choudhary"
             style={{
-              width: 78,
-              height: 78,
+              width: 72,
+              height: 72,
               borderRadius: '50%',
               objectFit: 'cover',
               border: '3px solid var(--accent)',
@@ -27,13 +28,13 @@ export function AboutPage() {
               flexShrink: 0,
             }}
           />
-          <div style={{ minWidth: 0 }}>
+          <div style={{ minWidth: 0, flex: '1 1 170px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--accent-ink)', fontWeight: 800, fontSize: 11 }}>
               <UserCheck size={14} /> DEVELOPER & MAINTAINER
             </div>
-            <h1 style={{ margin: '4px 0 2px', fontSize: 22, fontWeight: 800 }}>{APP_CONFIG.developer}</h1>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>
-              AI Developer · Fitness Enthusiast · Open-Source Builder
+            <h1 style={{ margin: '4px 0 2px', fontSize: 20, fontWeight: 800, overflowWrap: 'anywhere' }}>{APP_CONFIG.developer}</h1>
+            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-muted)' }}>
+              AI Developer · Fitness Enthusiast · v{CURRENT_APP_VERSION}
             </div>
           </div>
         </div>
@@ -77,7 +78,7 @@ export function AboutPage() {
           Tap below to download the full installable <code>Muzic-universal.apk</code> directly to your Android phone. iPhone users can sideload via SideStore/AltStore (<code>mobile/ios/</code>) or install via Safari Add to Home Screen.
         </p>
         <a
-          href="https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk"
+          href={APK_DOWNLOAD_URL}
           download="Muzic-universal.apk"
           className="mz-pill-btn"
           style={{ width: '100%', textDecoration: 'none' }}

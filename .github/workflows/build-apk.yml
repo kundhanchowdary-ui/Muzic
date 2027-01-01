@@ -16,19 +16,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Delete all old NepTune APK assets from Release immediately
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Compute release version
+        id: ver
         run: |
-          TAG="${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release view "$TAG" --json assets --jq '.assets[].name' | while IFS= read -r asset; do
-              if [ -n "$asset" ]; then
-                echo "Deleting old release asset: $asset"
-                gh release delete-asset "$TAG" "$asset" -y || true
-              fi
-            done
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${{ github.ref_name }}"
+            NUM="${TAG#v}"
+          else
+            TAG="v1.0.${{ github.run_number }}"
+            NUM="1.0.${{ github.run_number }}"
           fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "name=$NUM" >> "$GITHUB_OUTPUT"
+          echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
         with:
@@ -36,6 +36,8 @@ jobs:
           cache: 'npm'
 
       - name: Build Muzic web app (exact localhost:4173 UI)
+        env:
+          VITE_APP_VERSION: ${{ steps.ver.outputs.name }}
         run: |
           npm ci
           npm run build
@@ -54,13 +56,26 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Configure optional permanent signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.MUZIC_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/muzic-release.keystore"
+            echo "MUZIC_KEYSTORE=$RUNNER_TEMP/muzic-release.keystore" >> "$GITHUB_ENV"
+          fi
+
       - name: Build standalone Muzic Android APK
         working-directory: mobile/android-muzic-app
+        env:
+          MUZIC_KEYSTORE_PASSWORD: ${{ secrets.MUZIC_KEYSTORE_PASSWORD }}
+          MUZIC_KEY_ALIAS: ${{ secrets.MUZIC_KEY_ALIAS }}
+          MUZIC_KEY_PASSWORD: ${{ secrets.MUZIC_KEY_PASSWORD }}
         run: |
           set -o pipefail
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee /tmp/gradle.log
+          ./gradlew --no-daemon --stacktrace -PverCode="${{ steps.ver.outputs.code }}" -PverName="${{ steps.ver.outputs.name }}" :app:assembleDebug 2>&1 | tee /tmp/gradle.log
 
       - name: Report exact Gradle error lines on failure
         if: failure()
@@ -90,12 +105,12 @@ jobs:
       - name: Publish Direct Download Release APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}
-          name: Muzic Android APK (${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }})
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: Muzic Android APK (${{ steps.ver.outputs.tag }})
           make_latest: true
           body: |
-            ### Direct Muzic Android APK Download (Exact `localhost:4173` App — Zero Account Required)
-            - **[Download Muzic-universal.apk](https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk)** (standalone Muzic app with Light Sky Blue & Electric Lime rotating vinyl player, on-device audio streaming, lyrics & radio)
+            ### Direct Muzic Android APK Download (${{ steps.ver.outputs.tag }})
+            - **[Download Muzic-universal.apk](https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk)** (standalone Muzic app — exact UI, persistent local library, expanded languages/genres/artists, in-app update checker)
 
             Maintained by **P. Kundan Choudhary**. Released under GNU GPL v3.0.
           files: dist-apk/Muzic-universal.apk

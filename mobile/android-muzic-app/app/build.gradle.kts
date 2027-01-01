@@ -3,6 +3,9 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val ciVersionCode = providers.gradleProperty("verCode").map { it.toInt() }.getOrElse(1)
+val ciVersionName = providers.gradleProperty("verName").getOrElse("1.0.0")
+
 android {
     namespace = "com.muzic.player"
     compileSdk = 35
@@ -11,17 +14,30 @@ android {
         applicationId = "com.muzic.player"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = ciVersionCode
+        versionName = ciVersionName
+    }
+
+    val releaseKeystore = System.getenv("MUZIC_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("MUZIC_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MUZIC_KEY_ALIAS")
+                keyPassword = System.getenv("MUZIC_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         debug {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

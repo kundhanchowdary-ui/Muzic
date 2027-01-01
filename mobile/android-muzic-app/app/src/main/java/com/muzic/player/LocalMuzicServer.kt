@@ -26,7 +26,17 @@ class LocalMuzicServer(private val assets: AssetManager) {
     private var serverSocket: ServerSocket? = null
 
     fun start(): Int {
-        val socket = ServerSocket(0, 64, InetAddress.getByName("127.0.0.1"))
+        // Bind a fixed loopback port so WebView keeps one stable origin (preserving localStorage/onboarding/playlists across launches).
+        var bound: ServerSocket? = null
+        val loopback = InetAddress.getByName("127.0.0.1")
+        for (port in 41731..41736) {
+            try {
+                bound = ServerSocket(port, 64, loopback)
+                break
+            } catch (_: Exception) {
+            }
+        }
+        val socket = bound ?: ServerSocket(0, 64, loopback)
         serverSocket = socket
         running.set(true)
         pool.execute {
