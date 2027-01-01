@@ -16,8 +16,8 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Lightweight embedded HTTP/1.1 server on 127.0.0.1 serving the exact Muzic React dist/
- * bundle alongside native Kotlin /api/* endpoints and HTTP Range audio streaming.
+ * Lightweight embedded HTTP/1.1 server on 127.0.0.1 serving the exact Muzic React dist bundle
+ * alongside native Kotlin API endpoints and HTTP Range audio streaming.
  */
 class LocalMuzicServer(private val assets: AssetManager) {
     private val running = AtomicBoolean(false)
