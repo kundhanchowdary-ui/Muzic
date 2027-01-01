@@ -4,8 +4,7 @@
   <p><strong>An open-source, zero-account, ad-free Spotify alternative built to give listeners an upgraded Spotify Premium experience — unlocked for everyone.</strong></p>
 
   <p>
-    <a href="https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk"><img src="https://img.shields.io/badge/Android%20APK-Direct%20Download-84EE00?style=for-the-badge&logo=android&logoColor=071A06" alt="Download Android APK" /></a>
-    <a href="https://github.com/kundhanchowdary-ui/Muzic/actions/workflows/build-apk.yml"><img src="https://img.shields.io/badge/GitHub%20Actions-Auto%20APK%20Build-CBE9FF?style=for-the-badge&logo=githubactions&logoColor=0A2540" alt="GitHub Actions APK Build" /></a>
+    <a href="https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk"><img src="https://img.shields.io/badge/Download%20Muzic-Android%20APK-84EE00?style=for-the-badge&logo=android&logoColor=071A06" alt="Download Muzic Android APK" /></a>
     <img src="https://img.shields.io/badge/License-GNU%20GPL%20v3.0-0A2540?style=for-the-badge" alt="GPL v3.0" />
     <img src="https://img.shields.io/badge/Account-None%20Required-84EE00?style=for-the-badge" alt="Zero Account Required" />
   </p>

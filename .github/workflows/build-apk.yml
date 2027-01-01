@@ -16,6 +16,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Delete all old NepTune APK assets from Release immediately
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release view "$TAG" --json assets --jq '.assets[].name' | while IFS= read -r asset; do
+              if [ -n "$asset" ]; then
+                echo "Deleting old release asset: $asset"
+                gh release delete-asset "$TAG" "$asset" -y || true
+              fi
+            done
+          fi
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -32,7 +46,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - uses: android-actions/setup-android@v3
         with:
@@ -43,9 +57,19 @@ jobs:
       - name: Build standalone Muzic Android APK
         working-directory: mobile/android-muzic-app
         run: |
+          set -o pipefail
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug
+          ./gradlew --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee /tmp/gradle.log
+
+      - name: Report exact Gradle error lines on failure
+        if: failure()
+        run: |
+          if [ -f /tmp/gradle.log ]; then
+            grep -E '^(e: |FAILURE:|> |Caused by:|Execution failed|AAPT|ERROR:|.*error:)' /tmp/gradle.log | head -n 25 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+          fi
 
       - name: Package downloadable Muzic APK
         run: |
@@ -60,21 +84,7 @@ jobs:
           path: dist-apk/Muzic-universal.apk
           if-no-files-found: error
 
-      - name: Remove all old NepTune APK assets from Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release view "$TAG" --json assets --jq '.assets[].name' | while IFS= read -r asset; do
-              if [ -n "$asset" ]; then
-                echo "Deleting old release asset: $asset"
-                gh release delete-asset "$TAG" "$asset" -y || true
-              fi
-            done
-          fi
-
-      - name: Publish Direct Download Release APKs
+      - name: Publish Direct Download Release APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}
