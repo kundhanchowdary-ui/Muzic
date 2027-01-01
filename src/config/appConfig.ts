@@ -22,7 +22,7 @@ export const APP_CONFIG = {
     },
   ],
   platforms: {
-    android: 'Native APK (OpenTune + Spotifusion Kotlin/Compose in mobile/android/)',
+    android: 'Standalone Muzic Android APK (mobile/android-muzic-app/)',
     ios: 'Native IPA via AltStore/SideStore or Safari Web App (SwiftUI in mobile/ios/)',
     webDesktop: 'Localhost Dashboard + Node/Express Fusion Bridge (src/)',
   },

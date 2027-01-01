@@ -51,24 +51,26 @@ jobs:
         run: |
           mkdir -p dist-apk
           cp mobile/android-muzic-app/app/build/outputs/apk/debug/app-debug.apk dist-apk/Muzic-universal.apk
-          cp mobile/android-muzic-app/app/build/outputs/apk/debug/app-debug.apk dist-apk/Muzic-arm64-v8a.apk
           ls -lh dist-apk
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Muzic-Android-APKs
-          path: dist-apk/*.apk
+          path: dist-apk/Muzic-universal.apk
           if-no-files-found: error
 
-      - name: Replace old NepTune assets and publish Muzic APK Release
+      - name: Remove all old NepTune APK assets from Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            for old in Muzic-armeabi-v7a.apk Muzic-x86_64.apk; do
-              gh release delete-asset "$TAG" "$old" -y || true
+            gh release view "$TAG" --json assets --jq '.assets[].name' | while IFS= read -r asset; do
+              if [ -n "$asset" ]; then
+                echo "Deleting old release asset: $asset"
+                gh release delete-asset "$TAG" "$asset" -y || true
+              fi
             done
           fi
 
@@ -83,4 +85,4 @@ jobs:
             - **[Download Muzic-universal.apk](https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk)** (standalone Muzic app with Light Sky Blue & Electric Lime rotating vinyl player, on-device audio streaming, lyrics & radio)
 
             Maintained by **P. Kundan Choudhary**. Released under GNU GPL v3.0.
-          files: dist-apk/*.apk
+          files: dist-apk/Muzic-universal.apk
