@@ -1,4 +1,4 @@
-import { AudioLines, Plus, Sliders, Sparkles } from 'lucide-react';
+import { AudioLines, Plus, Sliders, Smartphone, Sparkles } from 'lucide-react';
 import { useState, type PointerEvent } from 'react';
 import { EQ_PRESETS } from '../hooks/useAudioPlayer';
 import { api } from '../services/api';
@@ -88,6 +88,21 @@ export function SettingsPage(props: SettingsPageProps) {
         <button className="mz-pill-btn" style={{ padding: '8px 14px', minHeight: 38 }} onClick={props.onCustomizeTaste}>
           <Sparkles size={13} /> Edit
         </button>
+      </section>
+
+      <section className="mz-card" style={{ padding: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+        <div>
+          <strong style={{ fontSize: 14 }}>Android App (APK)</strong>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Direct download of Muzic-universal.apk</div>
+        </div>
+        <a
+          href="https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk"
+          download="Muzic-universal.apk"
+          className="mz-pill-btn"
+          style={{ padding: '8px 14px', minHeight: 38, textDecoration: 'none', flexShrink: 0 }}
+        >
+          <Smartphone size={13} /> Download
+        </a>
       </section>
 
       <section className="mz-card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>

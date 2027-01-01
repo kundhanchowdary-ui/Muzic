@@ -74,16 +74,23 @@ export function AboutPage() {
           <Smartphone size={16} color="var(--accent-ink)" /> Android APK & Mobile Install
         </div>
         <p style={{ margin: '0 0 12px', fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
-          Installable <code>Muzic-arm64-v8a.apk</code> and <code>Muzic-universal.apk</code> releases are built automatically on GitHub Releases for Android phones. iPhone users can sideload via SideStore/AltStore (<code>mobile/ios/</code>) or install via Safari Add to Home Screen.
+          Tap below to download the full installable <code>Muzic-universal.apk</code> directly to your Android phone. iPhone users can sideload via SideStore/AltStore (<code>mobile/ios/</code>) or install via Safari Add to Home Screen.
         </p>
+        <a
+          href="https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk"
+          download="Muzic-universal.apk"
+          className="mz-pill-btn"
+          style={{ width: '100%', textDecoration: 'none' }}
+        >
+          <Smartphone size={15} /> Download Android APK
+        </a>
         <a
           href="https://github.com/kundhanchowdary-ui/Muzic/releases/latest"
           target="_blank"
           rel="noopener noreferrer"
-          className="mz-pill-btn"
-          style={{ width: '100%', textDecoration: 'none' }}
+          style={{ display: 'block', marginTop: 8, textAlign: 'center', fontSize: 11.5, color: 'var(--accent-ink)', fontWeight: 700 }}
         >
-          <Smartphone size={15} /> Download Latest Android APK
+          View all release files on GitHub
         </a>
       </section>
 

@@ -30,19 +30,20 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Muzic Android Release APKs
+      - name: Build Muzic Android APK (Fast Universal)
         run: |
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true" :app:assembleRelease
+          ./gradlew --no-daemon --max-workers=2 -PuniversalOnly=true -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true" -Dkotlin.compiler.execution.strategy=in-process :app:assembleDebug
+
+      - name: Disk and memory on failure
+        if: failure()
+        run: df -h; free -m; du -sh ~/.gradle app/build 2>/dev/null || true
 
       - name: Package downloadable APKs
         run: |
           mkdir -p ../../../dist-apk
-          for f in app/build/outputs/apk/release/*.apk; do
-            abi=$(basename "$f" .apk | sed -e 's/^app-//' -e 's/-release$//')
-            cp "$f" "../../../dist-apk/Muzic-${abi}.apk"
-          done
+          cp app/build/outputs/apk/debug/*.apk ../../../dist-apk/Muzic-universal.apk
           ls -lh ../../../dist-apk
 
       - name: Upload APK Artifacts
@@ -60,8 +61,7 @@ jobs:
           make_latest: true
           body: |
             ### Direct Android APK Download (Zero Account Required)
-            - **Most Android Phones (Recommended):** `Muzic-arm64-v8a.apk` or `Muzic-universal.apk`
-            - **Older 32-bit Android Phones:** `Muzic-armeabi-v7a.apk`
+            - **[Download Muzic-universal.apk](https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk)** (works on all Android phones)
 
             Maintained by **P. Kundan Choudhary**. Released under GNU GPL v3.0.
           files: dist-apk/*.apk
