@@ -59,10 +59,10 @@
 ## 📥 Download & Install Instructions
 
 ### 1. Android APK (Direct Download from GitHub)
-Every push to this repository triggers [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) (`./gradlew :app:assembleRelease`) to build installable Android APKs automatically:
-1. **Releases (Recommended once tagged):** Go to [**Releases**](https://github.com/kundhanchowdary-ui/Muzic/releases) and download `Muzic-universal.apk` (or `Muzic-arm64-v8a.apk` for modern Android phones).
-2. **Latest CI Build:** Open [**Actions → Build Muzic Android APK**](https://github.com/kundhanchowdary-ui/Muzic/actions/workflows/build-apk.yml), click the latest green run, and download the **`Muzic-Android-APKs`** artifact zip.
-3. Tap the `.apk` file on your Android phone and allow **Install unknown apps** if prompted.
+Every push to `main` automatically builds and publishes installable APKs via [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) (`./gradlew :app:assembleRelease`):
+1. **Direct Download (Recommended on Phone):** Open [**Latest Release (`v1.0.0`)**](https://github.com/kundhanchowdary-ui/Muzic/releases/latest) and tap **`Muzic-arm64-v8a.apk`** (or **`Muzic-universal.apk`**) to download directly onto your Android phone.
+2. **Backup CI Artifacts:** You can also open [**Actions → Build Muzic Android APK**](https://github.com/kundhanchowdary-ui/Muzic/actions/workflows/build-apk.yml), click the latest green run, and download the **`Muzic-Android-APKs`** bundle.
+3. Tap the `.apk` file on your Android phone and allow **Install unknown apps** if prompted. *(Note: ensure the GitHub repository is set to **Public** under **Settings** so anyone can download Releases without signing in.)*
 
 ### 2. iPhone / iPad (`mobile/ios/`)
 - **Sideload Native IPA:** Use [SideStore](https://sidestore.io/) or [AltStore](https://altstore.io/) with the SwiftUI sources in [`mobile/ios/`](mobile/ios/).

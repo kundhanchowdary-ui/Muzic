@@ -73,9 +73,18 @@ export function AboutPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: 14, marginBottom: 8 }}>
           <Smartphone size={16} color="var(--accent-ink)" /> Android APK & Mobile Install
         </div>
-        <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
-          Every push compiles installable <code>Muzic-arm64-v8a.apk</code> and <code>Muzic-universal.apk</code> releases directly on GitHub Actions &amp; Releases for Android devices. iPhone users can sideload via SideStore/AltStore (<code>mobile/ios/</code>) or install via Safari Add to Home Screen.
+        <p style={{ margin: '0 0 12px', fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+          Installable <code>Muzic-arm64-v8a.apk</code> and <code>Muzic-universal.apk</code> releases are built automatically on GitHub Releases for Android phones. iPhone users can sideload via SideStore/AltStore (<code>mobile/ios/</code>) or install via Safari Add to Home Screen.
         </p>
+        <a
+          href="https://github.com/kundhanchowdary-ui/Muzic/releases/latest"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mz-pill-btn"
+          style={{ width: '100%', textDecoration: 'none' }}
+        >
+          <Smartphone size={15} /> Download Latest Android APK
+        </a>
       </section>
 
       {/* Comprehensive Safety, Privacy & Legal Protection */}

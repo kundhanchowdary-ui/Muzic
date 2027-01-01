@@ -132,6 +132,14 @@ export function PlayerBar(props: PlayerBarProps) {
 
   const handleSaveOffline = async () => {
     setSavingOffline(true);
+    // Trigger browser/mobile file download synchronously during user gesture first
+    const a = document.createElement('a');
+    a.href = api.downloadUrl(current);
+    a.download = `${current.artist} - ${current.title}.mp4`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
     try {
       const url = api.streamUrl(current);
       if ('caches' in window) {
@@ -140,10 +148,6 @@ export function PlayerBar(props: PlayerBarProps) {
         if (resp.ok) await cache.put(url, resp);
       }
       props.onMarkOffline(current);
-      const a = document.createElement('a');
-      a.href = api.downloadUrl(current);
-      a.download = `${current.artist} - ${current.title}.m4a`;
-      a.click();
     } catch {
       // Ignore cache rejection
     } finally {

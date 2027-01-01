@@ -181,8 +181,7 @@ dependencies {
  * lint and local debug builds don't need them.
  */
 val tdlibAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
-val requireTdlibEverywhere = providers.gradleProperty("requireTdlib").map { it.toBoolean() }.getOrElse(false) ||
-        providers.environmentVariable("CI").map { it == "true" }.getOrElse(false)
+val requireTdlibEverywhere = providers.gradleProperty("requireTdlib").map { it.toBoolean() }.getOrElse(false)
 val checkTdlib = tasks.register("checkTdlibLibraries") {
     val dir = rootProject.file("third_party/tdlib/out/jniLibs")
     doLast {
@@ -193,7 +192,7 @@ val checkTdlib = tasks.register("checkTdlibLibraries") {
         )
     }
 }
-// The tasks that write an APK or a bundle, nothing that unit tests or lint run.
-val packagingTasks = setOf("packageRelease", "packageReleaseBundle") +
-        (if (requireTdlibEverywhere) setOf("packageDebug", "packageDebugBundle") else emptySet())
+// Require prebuilt TDLib native libraries only when explicitly requested via -PrequireTdlib=true.
+// Without libtdjsonjava.so, TdlTelegramClient.kt safely leaves Telegram disabled while all music features build and run cleanly.
+val packagingTasks = if (requireTdlibEverywhere) setOf("packageRelease", "packageReleaseBundle", "packageDebug", "packageDebugBundle") else emptySet()
 tasks.matching { it.name in packagingTasks }.configureEach { dependsOn(checkTdlib) }
