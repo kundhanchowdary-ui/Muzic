@@ -10,41 +10,49 @@ permissions:
   contents: write
 
 jobs:
-  build-android-apk:
+  build-muzic-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: mobile/android/opentune-base
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Build Muzic web app (exact localhost:4173 UI)
+        run: |
+          npm ci
+          npm run build
+          rm -rf mobile/android-muzic-app/app/src/main/assets/web
+          mkdir -p mobile/android-muzic-app/app/src/main/assets/web
+          cp -r dist/* mobile/android-muzic-app/app/src/main/assets/web/
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
 
       - uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools platforms;android-37.0 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Muzic Android APK (Fast Universal)
+      - name: Build standalone Muzic Android APK
+        working-directory: mobile/android-muzic-app
         run: |
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew --no-daemon --max-workers=2 -PuniversalOnly=true -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true" -Dkotlin.compiler.execution.strategy=in-process :app:assembleDebug
+          ./gradlew --no-daemon :app:assembleDebug
 
-      - name: Disk and memory on failure
-        if: failure()
-        run: df -h; free -m; du -sh ~/.gradle app/build 2>/dev/null || true
-
-      - name: Package downloadable APKs
+      - name: Package downloadable Muzic APK
         run: |
-          mkdir -p ../../../dist-apk
-          cp app/build/outputs/apk/debug/*.apk ../../../dist-apk/Muzic-universal.apk
-          ls -lh ../../../dist-apk
+          mkdir -p dist-apk
+          cp mobile/android-muzic-app/app/build/outputs/apk/debug/app-debug.apk dist-apk/Muzic-universal.apk
+          cp mobile/android-muzic-app/app/build/outputs/apk/debug/app-debug.apk dist-apk/Muzic-arm64-v8a.apk
+          ls -lh dist-apk
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
@@ -53,6 +61,17 @@ jobs:
           path: dist-apk/*.apk
           if-no-files-found: error
 
+      - name: Replace old NepTune assets and publish Muzic APK Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            for old in Muzic-armeabi-v7a.apk Muzic-x86_64.apk; do
+              gh release delete-asset "$TAG" "$old" -y || true
+            done
+          fi
+
       - name: Publish Direct Download Release APKs
         uses: softprops/action-gh-release@v2
         with:
@@ -60,8 +79,8 @@ jobs:
           name: Muzic Android APK (${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0' }})
           make_latest: true
           body: |
-            ### Direct Android APK Download (Zero Account Required)
-            - **[Download Muzic-universal.apk](https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk)** (works on all Android phones)
+            ### Direct Muzic Android APK Download (Exact `localhost:4173` App — Zero Account Required)
+            - **[Download Muzic-universal.apk](https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk)** (standalone Muzic app with Light Sky Blue & Electric Lime rotating vinyl player, on-device audio streaming, lyrics & radio)
 
             Maintained by **P. Kundan Choudhary**. Released under GNU GPL v3.0.
           files: dist-apk/*.apk
