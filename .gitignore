@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+.gradle/
+.kotlin/
+.cxx/
+.vite/
+local.properties
+*.apk
+*.aab
+*.ipa
+.env
+.env.local
+coverage/
+.DS_Store
+Thumbs.db

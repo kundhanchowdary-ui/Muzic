@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 620" width="320" height="620" font-family="Inter,system-ui,sans-serif">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E5F4FF"/>
+      <stop offset="100%" stop-color="#C5E4FF"/>
+    </linearGradient>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="60%" stop-color="#C4EBFF" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#B6FF68" stop-opacity="0.42"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="620" rx="28" fill="url(#sky)" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="16" y="24" width="288" height="218" rx="18" fill="url(#hero)" stroke="#3F8200" stroke-opacity="0.34"/>
+  <circle cx="58" cy="70" r="28" fill="#0A2540" stroke="#84EE00" stroke-width="3"/>
+  <text x="58" y="75" font-size="14" font-weight="800" fill="#FFFFFF" text-anchor="middle">PKC</text>
+  <text x="96" y="54" font-size="9.5" font-weight="800" fill="#2F6E00">DEVELOPER &amp; MAINTAINER</text>
+  <text x="96" y="74" font-size="16" font-weight="800" fill="#0A2540">P. Kundan Choudhary</text>
+  <text x="96" y="92" font-size="10.5" font-weight="600" fill="#35587A">AI Developer · Fitness Enthusiast</text>
+  <rect x="30" y="112" width="108" height="22" rx="11" fill="#FFFFFF" stroke="#2D76B8" stroke-opacity="0.2"/>
+  <text x="40" y="127" font-size="10" font-weight="700" fill="#0A2540">AI Systems Builder</text>
+  <rect x="144" y="112" width="132" height="22" rx="11" fill="#84EE00" fill-opacity="0.26" stroke="#3F8200"/>
+  <text x="154" y="127" font-size="10" font-weight="700" fill="#071A06">FAH · Study Buddy · Muzic</text>
+  <text x="30" y="156" font-size="10.5" fill="#35587A">Built by P. Kundan Choudhary so anyone can</text>
+  <text x="30" y="172" font-size="10.5" fill="#35587A">enjoy ad-free, personalized music with zero</text>
+  <text x="30" y="188" font-size="10.5" fill="#35587A">paywalls, paygates, or forced sign-ups.</text>
+  <rect x="16" y="258" width="288" height="120" rx="16" fill="#FFFFFF" fill-opacity="0.72" stroke="#2D76B8" stroke-opacity="0.2"/>
+  <text x="28" y="282" font-size="13" font-weight="800" fill="#0A2540">About Muzic</text>
+  <text x="28" y="302" font-size="10.5" fill="#35587A">• Auto-updating global catalog (no uploads)</text>
+  <text x="28" y="320" font-size="10.5" fill="#35587A">• Non-overlapping Daylists &amp; TasteModel</text>
+  <text x="28" y="338" font-size="10.5" fill="#35587A">• Android APK + iOS + Mobile Web Player</text>
+  <rect x="16" y="392" width="288" height="154" rx="16" fill="#FFFFFF" fill-opacity="0.76" stroke="#2D76B8" stroke-opacity="0.22"/>
+  <text x="28" y="416" font-size="13" font-weight="800" fill="#0A2540">Legal Safety &amp; Copyright</text>
+  <text x="28" y="438" font-size="10.5" fill="#35587A">• Zero hosted copyrighted media on servers</text>
+  <text x="28" y="456" font-size="10.5" fill="#35587A">• No DRM bypass; local-only session cookies</text>
+  <text x="28" y="474" font-size="10.5" fill="#35587A">• Independent GNU GPL v3.0 AS-IS software</text>
+  <text x="28" y="492" font-size="10.5" fill="#35587A">• Non-affiliated with Spotify/Apple/YouTube</text>
+  <text x="160" y="582" font-size="8.5" fill="#3E6184" text-anchor="middle">Legal &amp; Attributions (THIRD_PARTY_NOTICES.md):</text>
+  <text x="160" y="594" font-size="8.5" fill="#3E6184" text-anchor="middle">OpenTune · Spotifusion · Freyr-JS · LRCLIB · NewPipe</text>
+</svg>

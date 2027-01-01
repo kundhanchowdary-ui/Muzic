@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_liked_short">Liked Songs</string>
+    <string name="shortcut_liked_long">Open Liked Songs</string>
+    <string name="shortcut_search_short">Search</string>
+    <string name="shortcut_search_long">Search Spotify</string>
+    <string name="shortcut_recent_short">Recent</string>
+    <string name="shortcut_recent_long">Recently Played</string>
+    <string name="shortcut_downloads_short">Downloads</string>
+    <string name="shortcut_downloads_long">Open Downloads</string>
+</resources>

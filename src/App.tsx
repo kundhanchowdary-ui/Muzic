@@ -1,0 +1,238 @@
+import { useEffect, useState } from 'react';
+import { BottomNav } from './components/BottomNav';
+import { ImporterPanel } from './components/ImporterPanel';
+import { OnboardingModal } from './components/OnboardingModal';
+import { PlayerBar } from './components/PlayerBar';
+import { PlaylistModal } from './components/PlaylistModal';
+import { TopBar, type MainTab, type SubPage } from './components/TopBar';
+import { useAudioPlayer } from './hooks/useAudioPlayer';
+import { useMuzicStore } from './hooks/useMuzicStore';
+import { AboutPage } from './pages/AboutPage';
+import { ExplorePage } from './pages/ExplorePage';
+import { HomePage } from './pages/HomePage';
+import { LibraryPage } from './pages/LibraryPage';
+import { SearchPage } from './pages/SearchPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { api } from './services/api';
+import type { ArtistSummary, PlaylistSummary, Track } from './types/music';
+
+export function App() {
+  const [page, setPage] = useState<SubPage>('home');
+  const [exploreSeed, setExploreSeed] = useState<string | undefined>(undefined);
+  const [showImporter, setShowImporter] = useState(false);
+  const [activePlaylist, setActivePlaylist] = useState<PlaylistSummary | null>(null);
+  const [loadingFeed, setLoadingFeed] = useState(true);
+  const [feedError, setFeedError] = useState<string | null>(null);
+  const [playerExpanded, setPlayerExpanded] = useState(false);
+  const [feedTracks, setFeedTracks] = useState<Track[]>([]);
+  const [trendingArtists, setTrendingArtists] = useState<ArtistSummary[]>([]);
+  const [trendingPlaylists, setTrendingPlaylists] = useState<PlaylistSummary[]>([]);
+
+  const store = useMuzicStore(feedTracks);
+  const player = useAudioPlayer((track, listenedMs, skipped) => {
+    store.recordOutcome(track, listenedMs, skipped);
+  });
+
+  const loadHome = () => {
+    setLoadingFeed(true);
+    setFeedError(null);
+    return api
+      .home()
+      .then((res) => {
+        setFeedTracks(res.tracks);
+        setTrendingArtists(res.artists);
+        setTrendingPlaylists(res.playlists ?? []);
+      })
+      .catch((err) => {
+        setFeedError(err instanceof Error ? err.message : 'Unable to reach music feed right now.');
+      })
+      .finally(() => {
+        setLoadingFeed(false);
+      });
+  };
+
+  useEffect(() => {
+    void loadHome();
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const syncId = params.get('spotifySyncId');
+    if (!syncId) return;
+    window.history.replaceState({}, '', '/');
+    void api
+      .claimSpotifySync(syncId)
+      .then((res) => {
+        store.importCollections(res.collections as never, res.userName);
+        setPage('library');
+      })
+      .catch(() => {});
+  }, []);
+
+  const openArtistExplore = (artist: string) => {
+    setExploreSeed(artist);
+    setPage('explore');
+  };
+
+  const toggleTopSubpage = (target: 'settings' | 'about') => {
+    setPage((cur) => (cur === target ? 'home' : target));
+  };
+
+  const appModalOpen = !store.onboardingDone || Boolean(activePlaylist) || showImporter;
+  const anyOverlayOpen = appModalOpen || playerExpanded;
+
+  return (
+    <div className="mz-phone-stage">
+      <div className="mz-mobile-app">
+        <TopBar
+          activePage={page}
+          inert={anyOverlayOpen}
+          onGoHome={() => setPage('home')}
+          onGoSearch={() => setPage('search')}
+          onTogglePage={toggleTopSubpage}
+        />
+
+        <main className="mz-scroll" inert={anyOverlayOpen || undefined}>
+          <div key={page} className="mz-page-enter">
+            {page === 'home' && (
+              <HomePage
+                loading={loadingFeed}
+                feedError={feedError}
+                onRetryFeed={() => void loadHome()}
+                feedTracks={feedTracks}
+                personalizedTracks={store.personalizedPool}
+                trendingArtists={trendingArtists}
+                trendingPlaylists={trendingPlaylists}
+                dailyMixes={store.dailyMixes}
+                profile={store.profile}
+                discoveryShare={store.discoveryShare}
+                activeVideoId={player.state.current?.videoId}
+                likedIds={store.likedIds}
+                onPlayTrack={player.playTrack}
+                onToggleLike={store.toggleLike}
+                onAddToQueue={player.addToQueue}
+                onRefreshDaylist={store.refreshDaylist}
+                onExploreArtist={openArtistExplore}
+                onOpenPlaylist={setActivePlaylist}
+                onOpenSync={() => setShowImporter(true)}
+                onCustomizeTaste={store.reopenOnboarding}
+              />
+            )}
+            {page === 'search' && (
+              <SearchPage
+                activeVideoId={player.state.current?.videoId}
+                likedIds={store.likedIds}
+                onPlayTrack={player.playTrack}
+                onToggleLike={store.toggleLike}
+                onAddToQueue={player.addToQueue}
+                onExploreArtist={openArtistExplore}
+                onOpenPlaylist={setActivePlaylist}
+              />
+            )}
+            {page === 'explore' && (
+              <ExplorePage
+                initialArtist={exploreSeed}
+                activeVideoId={player.state.current?.videoId}
+                likedIds={store.likedIds}
+                onPlayTrack={player.playTrack}
+                onToggleLike={store.toggleLike}
+                onAddToQueue={player.addToQueue}
+              />
+            )}
+            {page === 'library' && (
+              <LibraryPage
+                liked={store.liked}
+                history={store.history}
+                playlists={store.playlists}
+                profile={store.profile}
+                discoveryShare={store.discoveryShare}
+                connectedAccounts={store.connectedAccounts}
+                activeVideoId={player.state.current?.videoId}
+                likedIds={store.likedIds}
+                onPlayTrack={player.playTrack}
+                onToggleLike={store.toggleLike}
+                onAddToQueue={player.addToQueue}
+                onTogglePin={store.togglePinPlaylist}
+                onCreatePlaylist={store.createPlaylist}
+                onOpenImport={() => setShowImporter(true)}
+              />
+            )}
+            {page === 'settings' && (
+              <SettingsPage
+                playerStyle={store.playerStyle}
+                quality={store.quality}
+                remix={player.state.remix}
+                eqGains={player.state.eqGains}
+                addons={store.addons}
+                onSetPlayerStyle={store.setPlayerStyle}
+                onSetQuality={store.setQuality}
+                onSetRemix={player.setRemix}
+                onSetEq={player.setEqGains}
+                onAddAddon={store.addAddon}
+                onToggleAddon={store.toggleAddon}
+                onCustomizeTaste={store.reopenOnboarding}
+              />
+            )}
+            {page === 'about' && <AboutPage />}
+          </div>
+        </main>
+
+        <PlayerBar
+          player={player.state}
+          playerStyle={store.playerStyle}
+          liked={player.state.current ? store.likedIds.has(player.state.current.videoId) : false}
+          likedIds={store.likedIds}
+          offlineIds={store.offlineIds}
+          miniInert={appModalOpen}
+          onExpandedChange={setPlayerExpanded}
+          onToggleLike={(t) => store.toggleLike(t ?? player.state.current!)}
+          onMarkOffline={store.markOfflineSaved}
+          onAddToQueue={player.addToQueue}
+          onPlayTrack={player.playTrack}
+          onTogglePlay={player.togglePlay}
+          onNext={player.next}
+          onPrev={player.prev}
+          onSeek={player.seek}
+          onToggleShuffle={player.toggleShuffle}
+          onCycleRepeat={player.cycleRepeat}
+          onPlayQueueItem={(track, idx) => player.playTrack(track, player.state.queue, idx)}
+          onRemoveQueueItem={player.removeFromQueue}
+          onMoveQueueItem={player.moveInQueue}
+          onOpenEq={() => setPage('settings')}
+          onExploreArtist={openArtistExplore}
+        />
+
+        <BottomNav activePage={page} inert={anyOverlayOpen} onSelect={(tab: MainTab) => setPage(tab)} />
+
+        {!store.onboardingDone && (
+          <OnboardingModal
+            initial={store.onboarding}
+            onComplete={(prefs, tracks) => store.saveOnboarding(prefs, tracks)}
+            onSkip={() => store.saveOnboarding(store.onboarding, [])}
+          />
+        )}
+
+        {activePlaylist && (
+          <PlaylistModal
+            playlist={activePlaylist}
+            activeVideoId={player.state.current?.videoId}
+            likedIds={store.likedIds}
+            onClose={() => setActivePlaylist(null)}
+            onPlayTrack={player.playTrack}
+            onToggleLike={store.toggleLike}
+            onAddToQueue={player.addToQueue}
+          />
+        )}
+
+        {showImporter && (
+          <ImporterPanel
+            onClose={() => setShowImporter(false)}
+            onImported={(cols, name) => store.importCollections(cols, name)}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default App;

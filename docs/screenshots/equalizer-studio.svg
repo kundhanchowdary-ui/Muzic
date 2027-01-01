@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 620" width="320" height="620" font-family="Inter,system-ui,sans-serif">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E5F4FF"/>
+      <stop offset="100%" stop-color="#C5E4FF"/>
+    </linearGradient>
+    <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9BFF26"/>
+      <stop offset="100%" stop-color="#6BD600"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="620" rx="28" fill="url(#sky)" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="16" y="42" font-size="20" font-weight="800" fill="#0A2540">Audio, Taste &amp; Settings</text>
+  <!-- Disc Mode Card -->
+  <rect x="16" y="58" width="288" height="74" rx="16" fill="#FFFFFF" fill-opacity="0.72" stroke="#2D76B8" stroke-opacity="0.2"/>
+  <text x="28" y="80" font-size="12" font-weight="800" fill="#0A2540">Now-Playing Vinyl Disc Mode</text>
+  <rect x="28" y="92" width="84" height="28" rx="14" fill="url(#lime)" stroke="#3F8200" stroke-opacity="0.4"/>
+  <text x="46" y="110" font-size="11" font-weight="800" fill="#071A06">Turntable</text>
+  <rect x="118" y="92" width="90" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.82" stroke="#2D76B8" stroke-opacity="0.22"/>
+  <text x="128" y="110" font-size="10.5" font-weight="700" fill="#0A2540">Turntable Halo</text>
+  <rect x="214" y="92" width="76" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.82" stroke="#2D76B8" stroke-opacity="0.22"/>
+  <text x="228" y="110" font-size="10.5" font-weight="700" fill="#0A2540">Still Disc</text>
+  <!-- Remix Modes Card -->
+  <rect x="16" y="146" width="288" height="90" rx="16" fill="#FFFFFF" fill-opacity="0.72" stroke="#2D76B8" stroke-opacity="0.2"/>
+  <text x="28" y="168" font-size="12" font-weight="800" fill="#0A2540">Live Remix &amp; 8D Spatial DSP</text>
+  <rect x="28" y="182" width="94" height="28" rx="14" fill="url(#lime)" stroke="#3F8200" stroke-opacity="0.4"/>
+  <text x="38" y="200" font-size="10.5" font-weight="800" fill="#071A06">Slowed + Vibe</text>
+  <rect x="130" y="182" width="74" height="28" rx="14" fill="#FFFFFF" stroke="#2D76B8" stroke-opacity="0.2"/>
+  <text x="142" y="200" font-size="10.5" font-weight="700" fill="#0A2540">Nightcore</text>
+  <rect x="212" y="182" width="78" height="28" rx="14" fill="#FFFFFF" stroke="#2D76B8" stroke-opacity="0.2"/>
+  <text x="224" y="200" font-size="10.5" font-weight="700" fill="#0A2540">8D Spatial</text>
+  <!-- Interactive 5-Band EQ Card -->
+  <rect x="16" y="250" width="288" height="262" rx="18" fill="#FFFFFF" fill-opacity="0.78" stroke="#2D76B8" stroke-opacity="0.22"/>
+  <text x="28" y="274" font-size="12.5" font-weight="800" fill="#0A2540">Interactive 5-Band Equalizer</text>
+  <rect x="28" y="286" width="264" height="44" rx="10" fill="#CBE9FF" fill-opacity="0.45" stroke="#2D76B8" stroke-opacity="0.2"/>
+  <polyline points="44,296 102,302 160,310 218,314 276,306" fill="none" stroke="#3F8200" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 5 vertical lime EQ wells -->
+  <g transform="translate(36,348)">
+    <rect x="0" y="0" width="32" height="116" rx="16" fill="#CBE9FF" stroke="#2D76B8" stroke-opacity="0.24"/>
+    <rect x="4" y="28" width="24" height="84" rx="12" fill="url(#lime)"/>
+    <circle cx="16" cy="28" r="7" fill="#FFFFFF" stroke="#071A06" stroke-width="2"/>
+    <text x="16" y="134" font-size="10" font-weight="700" fill="#35587A" text-anchor="middle">60Hz</text>
+  </g>
+  <g transform="translate(92,348)">
+    <rect x="0" y="0" width="32" height="116" rx="16" fill="#CBE9FF" stroke="#2D76B8" stroke-opacity="0.24"/>
+    <rect x="4" y="42" width="24" height="70" rx="12" fill="url(#lime)"/>
+    <circle cx="16" cy="42" r="7" fill="#FFFFFF" stroke="#071A06" stroke-width="2"/>
+    <text x="16" y="134" font-size="10" font-weight="700" fill="#35587A" text-anchor="middle">230Hz</text>
+  </g>
+  <g transform="translate(148,348)">
+    <rect x="0" y="0" width="32" height="116" rx="16" fill="#CBE9FF" stroke="#2D76B8" stroke-opacity="0.24"/>
+    <rect x="4" y="58" width="24" height="54" rx="12" fill="url(#lime)"/>
+    <circle cx="16" cy="58" r="7" fill="#FFFFFF" stroke="#071A06" stroke-width="2"/>
+    <text x="16" y="134" font-size="10" font-weight="700" fill="#35587A" text-anchor="middle">910Hz</text>
+  </g>
+  <g transform="translate(204,348)">
+    <rect x="0" y="0" width="32" height="116" rx="16" fill="#CBE9FF" stroke="#2D76B8" stroke-opacity="0.24"/>
+    <rect x="4" y="64" width="24" height="48" rx="12" fill="url(#lime)"/>
+    <circle cx="16" cy="64" r="7" fill="#FFFFFF" stroke="#071A06" stroke-width="2"/>
+    <text x="16" y="134" font-size="10" font-weight="700" fill="#35587A" text-anchor="middle">3.6k</text>
+  </g>
+  <g transform="translate(260,348)">
+    <rect x="0" y="0" width="32" height="116" rx="16" fill="#CBE9FF" stroke="#2D76B8" stroke-opacity="0.24"/>
+    <rect x="4" y="48" width="24" height="64" rx="12" fill="url(#lime)"/>
+    <circle cx="16" cy="48" r="7" fill="#FFFFFF" stroke="#071A06" stroke-width="2"/>
+    <text x="16" y="134" font-size="10" font-weight="700" fill="#35587A" text-anchor="middle">14kHz</text>
+  </g>
+  <rect x="16" y="528" width="288" height="64" rx="16" fill="#FFFFFF" fill-opacity="0.72" stroke="#2D76B8" stroke-opacity="0.2"/>
+  <text x="28" y="552" font-size="12" font-weight="800" fill="#0A2540">Audio Sources &amp; BitChord Add-ons</text>
+  <text x="28" y="572" font-size="10.5" fill="#35587A">YouTube Music + JioSaavn 320 kbps Active</text>
+</svg>
