@@ -4,8 +4,8 @@
   <p><strong>An open-source, zero-account, ad-free Spotify alternative built to give listeners an upgraded Spotify Premium experience — unlocked for everyone.</strong></p>
 
   <p>
-    <a href="https://github.com/kundhanchowdary-ui/muzic/releases"><img src="https://img.shields.io/badge/Android%20APK-Download%20Release-84EE00?style=for-the-badge&logo=android&logoColor=071A06" alt="Download Android APK" /></a>
-    <a href="https://github.com/kundhanchowdary-ui/muzic/actions/workflows/build-apk.yml"><img src="https://img.shields.io/badge/GitHub%20Actions-Auto%20APK%20Build-CBE9FF?style=for-the-badge&logo=githubactions&logoColor=0A2540" alt="GitHub Actions APK Build" /></a>
+    <a href="https://github.com/kundhanchowdary-ui/Muzic/releases"><img src="https://img.shields.io/badge/Android%20APK-Download%20Release-84EE00?style=for-the-badge&logo=android&logoColor=071A06" alt="Download Android APK" /></a>
+    <a href="https://github.com/kundhanchowdary-ui/Muzic/actions/workflows/build-apk.yml"><img src="https://img.shields.io/badge/GitHub%20Actions-Auto%20APK%20Build-CBE9FF?style=for-the-badge&logo=githubactions&logoColor=0A2540" alt="GitHub Actions APK Build" /></a>
     <img src="https://img.shields.io/badge/License-GNU%20GPL%20v3.0-0A2540?style=for-the-badge" alt="GPL v3.0" />
     <img src="https://img.shields.io/badge/Account-None%20Required-84EE00?style=for-the-badge" alt="Zero Account Required" />
   </p>
@@ -60,8 +60,8 @@
 
 ### 1. Android APK (Direct Download from GitHub)
 Every push to this repository triggers [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) (`./gradlew :app:assembleRelease`) to build installable Android APKs automatically:
-1. **Releases (Recommended once tagged):** Go to [**Releases**](https://github.com/kundhanchowdary-ui/muzic/releases) and download `Muzic-universal.apk` (or `Muzic-arm64-v8a.apk` for modern Android phones).
-2. **Latest CI Build:** Open [**Actions → Build Muzic Android APK**](https://github.com/kundhanchowdary-ui/muzic/actions/workflows/build-apk.yml), click the latest green run, and download the **`Muzic-Android-APKs`** artifact zip.
+1. **Releases (Recommended once tagged):** Go to [**Releases**](https://github.com/kundhanchowdary-ui/Muzic/releases) and download `Muzic-universal.apk` (or `Muzic-arm64-v8a.apk` for modern Android phones).
+2. **Latest CI Build:** Open [**Actions → Build Muzic Android APK**](https://github.com/kundhanchowdary-ui/Muzic/actions/workflows/build-apk.yml), click the latest green run, and download the **`Muzic-Android-APKs`** artifact zip.
 3. Tap the `.apk` file on your Android phone and allow **Install unknown apps** if prompted.
 
 ### 2. iPhone / iPad (`mobile/ios/`)

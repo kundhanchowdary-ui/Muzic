@@ -631,6 +631,9 @@ textarea:focus-visible,
 }
 
 @keyframes mz-spin {
+  from {
+    transform: rotate(0deg);
+  }
   to {
     transform: rotate(360deg);
   }
@@ -638,17 +641,17 @@ textarea:focus-visible,
 
 .mz-vinyl {
   border-radius: 50% !important;
-  animation: mz-spin 18s linear infinite;
+  will-change: transform;
+  animation: mz-spin 8s linear infinite;
 }
 
-.mz-vinyl-paused {
-  animation-play-state: paused;
+.mz-vinyl.mz-vinyl-paused {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mz-sheet,
   .mz-page-enter,
-  .mz-vinyl,
   .mz-pulse-dot,
   .mz-eq-bars span {
     animation: none !important;

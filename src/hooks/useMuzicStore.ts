@@ -15,6 +15,7 @@ const STORAGE_KEY = 'muzic:mobile:v3';
 
 interface PersistedState {
   onboardingDone: boolean;
+  vinylDefaulted?: boolean;
   onboarding: OnboardingPrefs;
   personalizedPool: Track[];
   offlineTracks: Record<string, Track>;
@@ -54,6 +55,7 @@ const DEFAULT_ADDONS: AddonSource[] = [
 
 const INITIAL_PERSISTED: PersistedState = {
   onboardingDone: false,
+  vinylDefaulted: true,
   onboarding: { languages: [], genres: [], artists: [] },
   personalizedPool: [],
   offlineTracks: {},
@@ -72,7 +74,12 @@ function loadPersisted(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_PERSISTED;
-    return { ...INITIAL_PERSISTED, ...(JSON.parse(raw) as Partial<PersistedState>) };
+    const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    // Migrate legacy pre-turntable `'classic'` choice once while keeping user history/library
+    if (!parsed.vinylDefaulted) {
+      return { ...INITIAL_PERSISTED, ...parsed, playerStyle: 'vinyl', vinylDefaulted: true };
+    }
+    return { ...INITIAL_PERSISTED, ...parsed };
   } catch {
     return INITIAL_PERSISTED;
   }

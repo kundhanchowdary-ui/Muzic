@@ -258,6 +258,7 @@ export function PlayerBar(props: PlayerBarProps) {
           <div style={{ display: 'grid', placeItems: 'center', padding: '10px 0 4px' }}>
             <div className={`mz-turntable-stage ${playerStyle === 'halo' ? 'mz-turntable-halo' : ''}`}>
               <div
+                data-spinning={playerStyle !== 'classic' && player.isPlaying ? 'true' : 'false'}
                 className={
                   playerStyle !== 'classic'
                     ? `mz-vinyl-platter mz-vinyl ${!player.isPlaying ? 'mz-vinyl-paused' : ''}`

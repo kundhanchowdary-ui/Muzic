@@ -81,6 +81,7 @@ export function useAudioPlayer(onTrackOutcome: (track: Track, listenedMs: number
 
     audio.addEventListener('timeupdate', onTime);
     audio.addEventListener('play', onPlay);
+    audio.addEventListener('playing', onPlay);
     audio.addEventListener('pause', onPause);
     audio.addEventListener('waiting', onWaiting);
     audio.addEventListener('canplay', onCanPlay);
@@ -90,6 +91,7 @@ export function useAudioPlayer(onTrackOutcome: (track: Track, listenedMs: number
       audio.pause();
       audio.removeEventListener('timeupdate', onTime);
       audio.removeEventListener('play', onPlay);
+      audio.removeEventListener('playing', onPlay);
       audio.removeEventListener('pause', onPause);
       audio.removeEventListener('waiting', onWaiting);
       audio.removeEventListener('canplay', onCanPlay);
