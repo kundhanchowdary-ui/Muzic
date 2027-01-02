@@ -242,7 +242,7 @@ export function HomePage(props: HomePageProps) {
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              {quickPicks.slice(0, 20).map((t, idx) => (
+              {quickPicks.slice(0, 40).map((t, idx) => (
                 <TrackRow
                   key={`${t.videoId}-${idx}`}
                   track={t}

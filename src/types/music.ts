@@ -12,6 +12,9 @@ export interface Track {
   artwork: string;
   genre?: string;
   language?: string;
+  year?: number;
+  releaseDate?: string;
+  playCount?: number;
   source: 'youtube' | 'deezer' | 'spotify-import' | 'apple-import' | 'radio' | 'addon';
   streamUrl?: string;
   previewUrl?: string;

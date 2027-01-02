@@ -127,6 +127,7 @@ export function useMuzicStore(discoveryPool: Track[]) {
       onboarding: prefs,
       personalizedPool: fetchedTracks,
     }));
+    setMixSeedOffset((n) => n + 1);
   };
 
   const reopenOnboarding = () => setData((prev) => ({ ...prev, onboardingDone: false }));

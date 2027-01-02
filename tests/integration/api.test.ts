@@ -32,7 +32,7 @@ describe('Muzic Backend Services Integration Checks', () => {
       const { port } = server.address() as { port: number };
       const health = await (await fetch(`http://127.0.0.1:${port}/api/health`)).json() as { ok: boolean; developer: string };
       expect(health.ok).toBe(true);
-      expect(health.developer).toBe('P. Kundan Choudhary');
+      expect(health.developer).toBe('P. Kundan Chowdary');
       const auth = await (await fetch(`http://127.0.0.1:${port}/api/auth/spotify/status`)).json() as { oauthConfigured: boolean };
       expect(typeof auth.oauthConfigured).toBe('boolean');
     } finally {

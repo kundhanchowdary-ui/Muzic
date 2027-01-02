@@ -112,5 +112,5 @@ jobs:
             ### Direct Muzic Android APK Download (${{ steps.ver.outputs.tag }})
             - **[Download Muzic-universal.apk](https://github.com/kundhanchowdary-ui/Muzic/releases/latest/download/Muzic-universal.apk)** (standalone Muzic app — exact UI, persistent local library, expanded languages/genres/artists, in-app update checker)
 
-            Maintained by **P. Kundan Choudhary**. Released under GNU GPL v3.0.
+            Maintained by **P. Kundan Chowdary**. Released under GNU GPL v3.0.
           files: dist-apk/Muzic-universal.apk

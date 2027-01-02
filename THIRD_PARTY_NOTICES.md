@@ -1,6 +1,6 @@
 # Muzic — Third-Party Notices & Attributions
 
-**Muzic Unified Edition** is licensed under the **GNU General Public License v3.0 (GPL-3.0)** and maintained by **P. Kundan Choudhary**.
+**Muzic Unified Edition** is licensed under the **GNU General Public License v3.0 (GPL-3.0)** and maintained by **P. Kundan Chowdary**.
 
 This project combines and builds upon the following open-source repositories and components, preserving all original licenses and notices:
 

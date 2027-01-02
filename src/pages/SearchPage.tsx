@@ -16,23 +16,31 @@ interface SearchPageProps {
 
 const RECENT_KEY = 'muzic:recent-searches:v1';
 
-const BROWSE_CARDS = [
-  { label: 'Pop Hits', query: 'Global Pop hits Taylor Swift The Weeknd Dua Lipa', bg: 'linear-gradient(135deg, #c8fff0, #88ebcd)' },
-  { label: 'Hip-Hop & Rap', query: 'Hip hop rap top hits Kendrick Drake Travis Scott', bg: 'linear-gradient(135deg, #e2f5ff, #a9ddff)' },
-  { label: 'Bollywood & Hindi', query: 'Hindi Bollywood trending songs 2027', bg: 'linear-gradient(135deg, #d8ff9e, #a7f442)' },
-  { label: 'Telugu Hits', query: 'Telugu trending songs Sid Sriram Thaman DSP', bg: 'linear-gradient(135deg, #dfffb0, #b4f75c)' },
-  { label: 'Tamil Hits', query: 'Tamil trending songs Anirudh AR Rahman', bg: 'linear-gradient(135deg, #c7f0ff, #7ccbff)' },
-  { label: 'Punjabi Pop', query: 'Punjabi top songs Diljit Dosanjh Karan Aujla', bg: 'linear-gradient(135deg, #c7ebff, #8ed4ff)' },
-  { label: 'K-Pop & J-Pop', query: 'K-pop BTS NewJeans Jungkook YOASOBI', bg: 'linear-gradient(135deg, #d6ecff, #9ecfff)' },
-  { label: 'Workout & Gym', query: 'Workout gym phonk bass electronic motivation', bg: 'linear-gradient(135deg, #ccff8c, #8ce61c)' },
-  { label: 'R&B & Soul', query: 'R&B soul SZA Frank Ocean Weeknd', bg: 'linear-gradient(135deg, #e4f2ff, #b3daff)' },
-  { label: 'Latin & Reggaeton', query: 'Bad Bunny Karol G reggaeton Latin hits', bg: 'linear-gradient(135deg, #d7ffb8, #9ef05a)' },
-  { label: 'Afrobeats', query: 'Burna Boy Rema Tems Wizkid afrobeats', bg: 'linear-gradient(135deg, #d0fff2, #8de6ce)' },
-  { label: 'Lo-Fi & Study', query: 'Lofi chill beats study focus', bg: 'linear-gradient(135deg, #dcfff7, #9eeedd)' },
-  { label: 'Romance & Love', query: 'Romantic love songs acoustic', bg: 'linear-gradient(135deg, #e8f7ff, #bde3ff)' },
-  { label: 'Party & EDM', query: 'EDM dance party Calvin Harris Martin Garrix', bg: 'linear-gradient(135deg, #d6ff99, #9bf03a)' },
-  { label: 'Rock & Indie', query: 'Indie rock Coldplay Imagine Dragons Arctic Monkeys', bg: 'linear-gradient(135deg, #cfe8ff, #99ccff)' },
-  { label: 'Classical & Devotional', query: 'Classical instrumental devotional peaceful music', bg: 'linear-gradient(135deg, #e1f6ff, #b0e0ff)' },
+interface BrowseCard {
+  label: string;
+  query: string;
+  lang?: string;
+  genre?: string;
+  bg: string;
+}
+
+const BROWSE_CARDS: BrowseCard[] = [
+  { label: 'Pop Hits', query: 'pop hits 2026', lang: 'english', genre: 'Pop', bg: 'linear-gradient(135deg, #c8fff0, #88ebcd)' },
+  { label: 'Hip-Hop & Rap', query: 'hip hop rap hits', lang: 'english', genre: 'Hip-Hop', bg: 'linear-gradient(135deg, #e2f5ff, #a9ddff)' },
+  { label: 'Bollywood & Hindi', query: 'latest hindi bollywood hits', lang: 'hindi', genre: 'Bollywood', bg: 'linear-gradient(135deg, #d8ff9e, #a7f442)' },
+  { label: 'Telugu Hits', query: 'latest telugu songs', lang: 'telugu', genre: 'Tollywood', bg: 'linear-gradient(135deg, #dfffb0, #b4f75c)' },
+  { label: 'Tamil Hits', query: 'latest tamil songs', lang: 'tamil', genre: 'Kollywood', bg: 'linear-gradient(135deg, #c7f0ff, #7ccbff)' },
+  { label: 'Punjabi Pop', query: 'latest punjabi hits', lang: 'punjabi', genre: 'Punjabi Pop', bg: 'linear-gradient(135deg, #c7ebff, #8ed4ff)' },
+  { label: 'Kannada Hits', query: 'latest kannada songs', lang: 'kannada', genre: 'Sandalwood', bg: 'linear-gradient(135deg, #d6ecff, #9ecfff)' },
+  { label: 'Malayalam Hits', query: 'latest malayalam songs', lang: 'malayalam', genre: 'Mollywood', bg: 'linear-gradient(135deg, #c8f5e9, #8ae6c9)' },
+  { label: 'Workout & Gym', query: 'workout gym phonk energy', genre: 'Workout', bg: 'linear-gradient(135deg, #ccff8c, #8ce61c)' },
+  { label: 'R&B & Soul', query: 'r&b soul hits', lang: 'english', genre: 'R&B', bg: 'linear-gradient(135deg, #e4f2ff, #b3daff)' },
+  { label: 'K-Pop & J-Pop', query: 'kpop bts newjeans jungkook', lang: 'korean', genre: 'K-Pop', bg: 'linear-gradient(135deg, #d6ecff, #a2c8ff)' },
+  { label: 'Latin & Reggaeton', query: 'reggaeton bad bunny karol g', lang: 'spanish', genre: 'Reggaeton', bg: 'linear-gradient(135deg, #d7ffb8, #9ef05a)' },
+  { label: 'Afrobeats', query: 'afrobeats burna boy rema', genre: 'Afrobeats', bg: 'linear-gradient(135deg, #d0fff2, #8de6ce)' },
+  { label: 'Lo-Fi & Study', query: 'lofi chill beats study', genre: 'Lo-Fi', bg: 'linear-gradient(135deg, #dcfff7, #9eeedd)' },
+  { label: 'Party & EDM', query: 'edm dance party hits', genre: 'EDM', bg: 'linear-gradient(135deg, #d6ff99, #9bf03a)' },
+  { label: 'Rock & Indie', query: 'indie rock coldplay', genre: 'Rock', bg: 'linear-gradient(135deg, #cfe8ff, #99ccff)' },
 ];
 
 type SearchFilter = 'all' | 'songs' | 'artists' | 'playlists';
@@ -48,9 +56,15 @@ function loadRecent(): string[] {
 
 export function SearchPage(props: SearchPageProps) {
   const [query, setQuery] = useState('');
+  const [activeLang, setActiveLang] = useState('');
+  const [activeGenre, setActiveGenre] = useState('');
+  const [latestOnly, setLatestOnly] = useState(false);
   const [filter, setFilter] = useState<SearchFilter>('all');
   const [recent, setRecent] = useState<string[]>(loadRecent);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [tracks, setTracks] = useState<Track[]>([]);
   const [artists, setArtists] = useState<ArtistSummary[]>([]);
@@ -67,44 +81,75 @@ export function SearchPage(props: SearchPageProps) {
     });
   };
 
-  const runSearch = async (q = query, remember = true) => {
+  const runSearch = async (q = query, opts?: { remember?: boolean; lang?: string; genre?: string; latest?: boolean; nextPage?: number }) => {
     const clean = q.trim();
     if (!clean) return;
+    const lang = opts?.lang !== undefined ? opts.lang : activeLang;
+    const genre = opts?.genre !== undefined ? opts.genre : activeGenre;
+    const latest = opts?.latest !== undefined ? opts.latest : latestOnly;
+    const targetPage = opts?.nextPage ?? 1;
+
     setQuery(clean);
+    setActiveLang(lang);
+    setActiveGenre(genre);
     setHasSearched(true);
-    setLoading(true);
-    setError(null);
-    if (remember) saveRecent(clean);
+    if (targetPage === 1) {
+      setLoading(true);
+      setError(null);
+      if (opts?.remember !== false) saveRecent(clean);
+    } else {
+      setLoadingMore(true);
+    }
+
     try {
-      const res = await api.search(clean);
-      setTracks(res.tracks);
-      setArtists(res.artists);
-      setPlaylists(res.playlists);
+      const res = await api.search(clean, { page: targetPage, lang, genre, latestOnly: latest });
+      setPage(targetPage);
+      setHasMore(Boolean(res.hasMore));
+      if (targetPage === 1) {
+        setTracks(res.tracks);
+        setArtists(res.artists);
+        setPlaylists(res.playlists);
+      } else {
+        setTracks((prev) => {
+          const seen = new Set(prev.map((t) => t.videoId));
+          return [...prev, ...res.tracks.filter((t) => !seen.has(t.videoId))];
+        });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Search failed');
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   };
 
-  // Live debounced Spotify-style search as you type
   useEffect(() => {
     const clean = query.trim();
     if (clean.length < 2) return;
     const timer = window.setTimeout(() => {
-      void runSearch(clean, false);
-    }, 450);
+      void runSearch(clean, { remember: false, nextPage: 1 });
+    }, 500);
     return () => window.clearTimeout(timer);
   }, [query]);
 
   const clearSearch = () => {
     setQuery('');
+    setActiveLang('');
+    setActiveGenre('');
     setHasSearched(false);
     setFilter('all');
+    setPage(1);
+    setHasMore(false);
     setTracks([]);
     setArtists([]);
     setPlaylists([]);
     setError(null);
+  };
+
+  const toggleLatest = () => {
+    const next = !latestOnly;
+    setLatestOnly(next);
+    if (hasSearched && query.trim()) void runSearch(query, { remember: false, latest: next, nextPage: 1 });
   };
 
   const showArtists = (filter === 'all' || filter === 'artists') && artists.length > 0;
@@ -120,14 +165,16 @@ export function SearchPage(props: SearchPageProps) {
           <input
             className="mz-input"
             aria-label="Search songs, artists, albums, or playlists"
-            placeholder="Artists, songs, albums, genres…"
+            placeholder="Artists, songs, albums, playlists…"
             style={{ paddingRight: query ? 34 : 12 }}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
+              setActiveLang('');
+              setActiveGenre('');
               if (!e.target.value.trim()) clearSearch();
             }}
-            onKeyDown={(e) => e.key === 'Enter' && void runSearch(query, true)}
+            onKeyDown={(e) => e.key === 'Enter' && void runSearch(query, { remember: true, lang: '', genre: '', nextPage: 1 })}
           />
           {query && (
             <button
@@ -139,12 +186,12 @@ export function SearchPage(props: SearchPageProps) {
             </button>
           )}
         </div>
-        <button className="mz-pill-btn" style={{ flexShrink: 0, padding: '10px 14px' }} onClick={() => void runSearch(query, true)} aria-label="Search">
+        <button className="mz-pill-btn" style={{ flexShrink: 0, padding: '10px 14px' }} onClick={() => void runSearch(query, { remember: true, nextPage: 1 })} aria-label="Search">
           <Search size={15} />
         </button>
       </div>
 
-      {hasSearched && (tracks.length > 0 || artists.length > 0 || playlists.length > 0) && (
+      {hasSearched && (
         <div className="mz-hscroll">
           {([
             { id: 'all', label: 'All' },
@@ -162,10 +209,13 @@ export function SearchPage(props: SearchPageProps) {
               {chip.label}
             </button>
           ))}
+          <button className="mz-ghost-btn" data-active={latestOnly} style={{ flexShrink: 0 }} onClick={toggleLatest}>
+            Latest Only
+          </button>
         </div>
       )}
 
-      {loading && <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>Searching global songs, artists & playlists…</p>}
+      {loading && <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>Searching songs, artists &amp; playlists…</p>}
       {error && <div className="mz-error-box">{error}</div>}
 
       {!loading && hasSearched && !error && !tracks.length && !artists.length && !playlists.length && (
@@ -192,7 +242,7 @@ export function SearchPage(props: SearchPageProps) {
           </div>
           <div className="mz-hscroll">
             {recent.map((item) => (
-              <button key={item} className="mz-ghost-btn" style={{ flexShrink: 0 }} onClick={() => void runSearch(item, true)}>
+              <button key={item} className="mz-ghost-btn" style={{ flexShrink: 0 }} onClick={() => void runSearch(item, { remember: true, lang: '', genre: '', nextPage: 1 })}>
                 <Clock size={12} /> {item}
               </button>
             ))}
@@ -202,7 +252,7 @@ export function SearchPage(props: SearchPageProps) {
 
       {!loading && !hasSearched && !tracks.length && !artists.length && !playlists.length && (
         <section>
-          <h3 style={{ margin: '2px 0 10px', fontSize: 15, fontWeight: 800 }}>Browse All Genres &amp; Moods</h3>
+          <h3 style={{ margin: '2px 0 10px', fontSize: 15, fontWeight: 800 }}>Browse All Genres &amp; Languages</h3>
           <div className="mz-grid-2">
             {BROWSE_CARDS.map((c) => (
               <button
@@ -220,7 +270,10 @@ export function SearchPage(props: SearchPageProps) {
                   border: '1px solid rgba(255,255,255,0.85)',
                   boxShadow: '0 8px 20px rgba(18,76,132,0.10)',
                 }}
-                onClick={() => void runSearch(c.query, true)}
+                onClick={() => {
+                  setLatestOnly(true);
+                  void runSearch(c.query, { remember: true, lang: c.lang || '', genre: c.genre || '', latest: true, nextPage: 1 });
+                }}
               >
                 {c.label}
               </button>
@@ -249,13 +302,13 @@ export function SearchPage(props: SearchPageProps) {
 
       {showPlaylists && (
         <section>
-          <h3 style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 800 }}>Playlists &amp; Albums</h3>
-          <div className="mz-hscroll">
+          <h3 style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 800 }}>Playlists &amp; Albums ({playlists.length})</h3>
+          <div className={filter === 'playlists' ? 'mz-grid-2' : 'mz-hscroll'}>
             {playlists.map((pl) => (
               <button
                 key={pl.id}
                 className="mz-card mz-card-interactive"
-                style={{ width: 136, padding: 8, textAlign: 'left', flexShrink: 0 }}
+                style={{ width: filter === 'playlists' ? '100%' : 138, padding: 8, textAlign: 'left', flexShrink: 0 }}
                 onClick={() => props.onOpenPlaylist(pl)}
               >
                 <img
@@ -273,7 +326,7 @@ export function SearchPage(props: SearchPageProps) {
 
       {showTracks && (
         <section>
-          <h3 style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 800 }}>Songs</h3>
+          <h3 style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 800 }}>Songs ({tracks.length}{hasMore ? '+' : ''})</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             {tracks.map((t, idx) => (
               <TrackRow
@@ -287,6 +340,16 @@ export function SearchPage(props: SearchPageProps) {
               />
             ))}
           </div>
+          {hasMore && (
+            <button
+              className="mz-ghost-btn"
+              style={{ width: '100%', marginTop: 10, minHeight: 40 }}
+              disabled={loadingMore}
+              onClick={() => void runSearch(query, { remember: false, nextPage: page + 1 })}
+            >
+              {loadingMore ? 'Loading more songs…' : 'Load More Songs'}
+            </button>
+          )}
         </section>
       )}
     </div>

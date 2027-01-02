@@ -17,7 +17,7 @@ export function AboutPage() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
           <img
             src="/developer-kundan.jpg"
-            alt="P. Kundan Choudhary"
+            alt="P. Kundan Chowdary"
             style={{
               width: 72,
               height: 72,
@@ -52,7 +52,7 @@ export function AboutPage() {
         </div>
 
         <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.65 }}>
-          Hi, I&apos;m <strong>P. Kundan Choudhary</strong> — an AI developer and fitness enthusiast driven by building purposeful, high-craft software that genuinely helps people every day. After building earlier projects including <strong>FAH</strong> and <strong>Study Buddy</strong>, I created <strong>Muzic</strong> to bring intelligent taste discovery, workout-ready energy, and clean distraction-free design together without paywalls or mandatory accounts.
+          Hi, I&apos;m <strong>P. Kundan Chowdary</strong> — an AI developer and fitness enthusiast driven by building purposeful, high-craft software that genuinely helps people every day. After building earlier projects including <strong>FAH</strong> and <strong>Study Buddy</strong>, I created <strong>Muzic</strong> to bring intelligent taste discovery, workout-ready energy, and clean distraction-free design together without paywalls or mandatory accounts.
         </p>
         <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.6 }}>
           Built with the discipline of daily training and the rigor of AI engineering, Muzic learns the languages, artists, and genres you genuinely enjoy — so anyone with a phone can enjoy an ad-free, open-source listening experience where music belongs to everyone.
@@ -109,7 +109,7 @@ export function AboutPage() {
             <strong style={{ color: 'var(--text)' }}><Lock size={12} style={{ verticalAlign: '-1px', marginRight: 5 }} />No DRM Bypass &amp; Local Privacy:</strong> Muzic does not circumvent DRM. Optional session tokens (such as Spotify <code>sp_dc</code> cookies or playlists) remain strictly on your local device/browser and are never collected or logged by the developer.
           </div>
           <div>
-            <strong style={{ color: 'var(--text)' }}>Independent Non-Affiliation &amp; &ldquo;AS IS&rdquo; Notice:</strong> Muzic is an independent project by P. Kundan Choudhary and is not affiliated with Spotify AB, Apple Inc., Google LLC / YouTube, Deezer, or JioSaavn. All trademarks and artwork belong to their respective owners. Distributed under GNU GPL v3.0 &ldquo;AS IS&rdquo; without warranty; any media rights inquiries should be directed to the respective upstream hosting platform.
+            <strong style={{ color: 'var(--text)' }}>Independent Non-Affiliation &amp; &ldquo;AS IS&rdquo; Notice:</strong> Muzic is an independent project by P. Kundan Chowdary and is not affiliated with Spotify AB, Apple Inc., Google LLC / YouTube, Deezer, or JioSaavn. All trademarks and artwork belong to their respective owners. Distributed under GNU GPL v3.0 &ldquo;AS IS&rdquo; without warranty; any media rights inquiries should be directed to the respective upstream hosting platform.
           </div>
         </div>
       </section>

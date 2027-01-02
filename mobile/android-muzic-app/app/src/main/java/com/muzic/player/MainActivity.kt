@@ -1,9 +1,11 @@
 package com.muzic.player
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ContentValues
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -14,6 +16,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -33,9 +36,54 @@ class MainActivity : Activity() {
     private lateinit var server: LocalMuzicServer
     private val dlPool = Executors.newSingleThreadExecutor()
 
+    private inner class MuzicBridge {
+        @JavascriptInterface
+        fun updatePlayback(
+            title: String,
+            artist: String,
+            artwork: String,
+            isPlaying: Boolean,
+            durationMs: Double,
+            positionMs: Double,
+        ) {
+            val svc = Intent(this@MainActivity, MuzicMediaService::class.java).apply {
+                action = MuzicMediaService.ACTION_UPDATE
+                putExtra("title", title)
+                putExtra("artist", artist)
+                putExtra("artwork", artwork)
+                putExtra("isPlaying", isPlaying)
+                putExtra("durationMs", durationMs.toLong().coerceAtLeast(0L))
+                putExtra("positionMs", positionMs.toLong().coerceAtLeast(0L))
+            }
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(svc)
+                } else {
+                    startService(svc)
+                }
+            } catch (_: Exception) {
+            }
+        }
+
+        @JavascriptInterface
+        fun clearPlayback() {
+            try {
+                stopService(Intent(this@MainActivity, MuzicMediaService::class.java))
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Ask once for notification permission on Android 13+ so Spotify-style lock-screen controls appear.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
+            }
+        }
 
         server = LocalMuzicServer(applicationContext.assets)
         val port = server.start()
@@ -74,8 +122,10 @@ class MainActivity : Activity() {
                 loadWithOverviewMode = false
                 textZoom = 100
                 setSupportZoom(false)
-                userAgentString = "$userAgentString MuzicAndroid/1.0"
+                userAgentString = "$userAgentString MuzicAndroid/1.1"
             }
+
+            addJavascriptInterface(MuzicBridge(), "MuzicNative")
 
             CookieManager.getInstance().setAcceptCookie(true)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
@@ -99,6 +149,15 @@ class MainActivity : Activity() {
                 if (url.startsWith("http://127.0.0.1:") || url.startsWith("https://")) {
                     val name = extractFileName(url, contentDisposition, mimeType)
                     downloadToDevice(url, name, mimeType.ifBlank { "audio/mp4" })
+                }
+            }
+        }
+
+        MuzicMediaService.commandListener = { cmd ->
+            runOnUiThread {
+                if (this::webView.isInitialized) {
+                    val safe = cmd.replace("'", "")
+                    webView.evaluateJavascript("window.__muzicMediaCmd && window.__muzicMediaCmd('$safe')", null)
                 }
             }
         }
@@ -193,7 +252,9 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        MuzicMediaService.commandListener = null
         CookieManager.getInstance().flush()
+        try { stopService(Intent(this, MuzicMediaService::class.java)) } catch (_: Exception) {}
         dlPool.shutdownNow()
         if (this::server.isInitialized) server.stop()
         if (this::webView.isInitialized) webView.destroy()

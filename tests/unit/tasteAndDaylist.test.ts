@@ -132,4 +132,31 @@ describe('Daylist & Taste Intelligence', () => {
     expect(overlappingTracks).toBe(0);
     expect(mixes[0]!.tracks.some((t) => t.language === 'Hindi' || t.language === 'Punjabi')).toBe(true);
   });
+
+  it('strictly gates mixes to selected Telugu language and separates classics from latest releases', () => {
+    const onboarding = { languages: ['Telugu'], genres: ['Tollywood'], artists: ['Sid Sriram'] };
+    const pool: Track[] = [
+      ...Array.from({ length: 10 }, (_, i) => ({
+        ...makeTrack(`te-${i}`, `Telugu New ${i}`, `Artist ${i}`, 'Tollywood', 'Telugu'),
+        year: i < 7 ? 2026 : 2014,
+      })),
+      ...Array.from({ length: 6 }, (_, i) => ({
+        ...makeTrack(`en-${i}`, `English Song ${i}`, `PopStar ${i}`, 'Pop', 'English'),
+        year: 2026,
+      })),
+    ];
+
+    const mixes = buildDailyMixes({
+      history: [],
+      liked: [],
+      discoveryPool: pool,
+      onboarding,
+      now: new Date('2027-01-02T10:00:00'),
+    });
+    const daylist = mixes.find((m) => m.kind === 'daylist');
+    const classics = mixes.find((m) => m.kind === 'rediscover');
+    expect(daylist).toBeDefined();
+    expect(daylist!.tracks.every((t) => t.language === 'Telugu')).toBe(true);
+    expect(classics ? classics.tracks.every((t) => (t.year ?? 0) < 2021) : true).toBe(true);
+  });
 });

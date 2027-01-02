@@ -290,6 +290,79 @@ export function useAudioPlayer(onTrackOutcome: (track: Track, listenedMs: number
     });
   };
 
+  const latestControlsRef = useRef({
+    play: () => {},
+    pause: () => {},
+    next: () => {},
+    prev: () => {},
+    seek: (_sec: number) => {},
+  });
+  latestControlsRef.current = {
+    play: () => {
+      if (audioCtxRef.current?.state === 'suspended') void audioCtxRef.current.resume().catch(() => {});
+      void audioRef.current?.play().catch(() => {});
+    },
+    pause: () => audioRef.current?.pause(),
+    next,
+    prev,
+    seek,
+  };
+
+  // Register native Android MediaSession notification bridge & Web MediaSession lock-screen controls
+  useEffect(() => {
+    window.__muzicMediaCmd = (cmd: string) => {
+      if (cmd === 'play') latestControlsRef.current.play();
+      else if (cmd === 'pause') latestControlsRef.current.pause();
+      else if (cmd === 'next') latestControlsRef.current.next();
+      else if (cmd === 'prev') latestControlsRef.current.prev();
+      else if (cmd.startsWith('seek:')) {
+        const ms = Number(cmd.slice(5));
+        if (Number.isFinite(ms)) latestControlsRef.current.seek(ms / 1000);
+      }
+    };
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.setActionHandler('play', () => latestControlsRef.current.play());
+        navigator.mediaSession.setActionHandler('pause', () => latestControlsRef.current.pause());
+        navigator.mediaSession.setActionHandler('nexttrack', () => latestControlsRef.current.next());
+        navigator.mediaSession.setActionHandler('previoustrack', () => latestControlsRef.current.prev());
+        navigator.mediaSession.setActionHandler('seekto', (details) => {
+          if (details.seekTime != null) latestControlsRef.current.seek(details.seekTime);
+        });
+      } catch {
+      }
+    }
+    return () => {
+      delete window.__muzicMediaCmd;
+    };
+  }, []);
+
+  useEffect(() => {
+    const cur = state.current;
+    if (!cur) {
+      window.MuzicNative?.clearPlayback();
+      return;
+    }
+    const durMs = Math.round((state.duration || cur.durationSec || 0) * 1000);
+    const posMs = Math.round((state.currentTime || 0) * 1000);
+    try {
+      window.MuzicNative?.updatePlayback(cur.title, cur.artist, cur.artwork || '', state.isPlaying, durMs, posMs);
+    } catch {
+    }
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: cur.title,
+          artist: cur.artist,
+          album: cur.album || 'Muzic',
+          artwork: cur.artwork ? [{ src: cur.artwork, sizes: '512x512', type: 'image/jpeg' }] : [],
+        });
+        navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
+      } catch {
+      }
+    }
+  }, [state.current?.videoId, state.isPlaying, Math.floor(state.currentTime / 5), Math.floor(state.duration)]);
+
   return {
     state,
     playTrack,

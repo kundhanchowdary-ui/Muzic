@@ -4,7 +4,7 @@ import request from 'node:http';
 import { createApp } from '../../src/services/server/index';
 
 describe('Muzic API Server E2E Health & Routes', () => {
-  it('exposes /api/health with P. Kundan Choudhary metadata', async () => {
+  it('exposes /api/health with P. Kundan Chowdary metadata', async () => {
     const app = createApp();
     const server = app.listen(0, '127.0.0.1');
     await once(server, 'listening');
@@ -20,7 +20,7 @@ describe('Muzic API Server E2E Health & Routes', () => {
       });
       expect(data.ok).toBe(true);
       expect(data.app).toBe('Muzic');
-      expect(data.developer).toBe('P. Kundan Choudhary');
+      expect(data.developer).toBe('P. Kundan Chowdary');
     } finally {
       server.close();
     }

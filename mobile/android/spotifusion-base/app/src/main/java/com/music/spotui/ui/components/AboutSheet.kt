@@ -66,13 +66,13 @@ fun AboutSheet(onDismiss: () -> Unit) {
                 )
                 Column(Modifier.padding(start = 14.dp)) {
                     Text("Muzic", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Text("Developer: P. Kundan Choudhary • ${stringResource(R.string.settings_item_version_title)} ${BuildConfig.VERSION_NAME}",
+                    Text("Developer: P. Kundan Chowdary • ${stringResource(R.string.settings_item_version_title)} ${BuildConfig.VERSION_NAME}",
                         color = Color(0xFFB3B3B3), fontSize = 13.sp)
                 }
             }
             Text(stringResource(R.string.about_free), color = Color(0xFFB3B3B3), fontSize = 13.sp,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp))
-            AboutRow("Developer & Maintainer", "P. Kundan Choudhary — AI Developer & Fitness Enthusiast. Creator of FAH, Study Buddy & Muzic — keeping music free and open.") {}
+            AboutRow("Developer & Maintainer", "P. Kundan Chowdary — AI Developer & Fitness Enthusiast. Creator of FAH, Study Buddy & Muzic — keeping music free and open.") {}
             Text("GNU GPL-3.0 AS-IS · Zero hosted audio, no DRM bypass, non-affiliated. Quiet credits: OpenTune, Spotifusion & Freyr contributors.",
                 color = Color(0xFF6B7280), fontSize = 11.sp,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 4.dp))

@@ -118,17 +118,39 @@ class LocalMuzicServer(private val assets: AssetManager) {
         try {
             when {
                 path == "/api/health" -> sendJson(out, 200, api.health())
-                path == "/api/home" -> sendJson(out, 200, api.home())
+                path == "/api/home" -> {
+                    val langs = query["languages"].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                    sendJson(out, 200, api.home(langs))
+                }
                 path == "/api/personalized-feed" && method == "POST" -> {
                     val json = if (bodyText.isNotBlank()) JSONObject(bodyText) else JSONObject()
                     sendJson(out, 200, api.personalizedFeed(json))
                 }
-                path == "/api/search" -> sendJson(out, 200, api.search(query["q"].orEmpty()))
+                path == "/api/search" -> sendJson(
+                    out,
+                    200,
+                    api.search(
+                        q = query["q"].orEmpty(),
+                        page = query["page"]?.toIntOrNull()?.coerceAtLeast(1) ?: 1,
+                        langFilter = query["lang"].orEmpty(),
+                        genreFilter = query["genre"].orEmpty(),
+                        latestOnly = query["latest"] == "1",
+                    ),
+                )
                 path.startsWith("/api/collection/") -> {
                     val id = decodePath(path.removePrefix("/api/collection/"))
                     sendJson(out, 200, api.collection(id))
                 }
-                path == "/api/related" -> sendJson(out, 200, api.related(query["title"].orEmpty(), query["artist"].orEmpty()))
+                path == "/api/related" -> sendJson(
+                    out,
+                    200,
+                    api.related(
+                        title = query["title"].orEmpty(),
+                        artist = query["artist"].orEmpty(),
+                        page = query["page"]?.toIntOrNull()?.coerceAtLeast(1) ?: 1,
+                        latestOnly = query["latest"] == "1",
+                    ),
+                )
                 path == "/api/lyrics" -> sendJson(
                     out,
                     200,

@@ -2,7 +2,7 @@ export const APP_CONFIG = {
   appName: 'Muzic',
   tagline: 'Ad-Free Open-Source Music — Zero Account Required',
   version: '1.0.0-fusion',
-  developer: 'P. Kundan Choudhary',
+  developer: 'P. Kundan Chowdary',
   license: 'GNU GPL v3.0',
   mergedRepos: [
     {

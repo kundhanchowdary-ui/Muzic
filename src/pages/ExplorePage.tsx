@@ -29,7 +29,7 @@ export function ExplorePage(props: ExplorePageProps) {
       ...(props.trendingArtists ?? []).map((a) => a.name),
       ...DIVERSE_POOL,
     ];
-    return [...new Set(names.filter(Boolean))].slice(0, 18);
+    return [...new Set(names.filter(Boolean))].slice(0, 22);
   }, [props.preferredArtists, props.trendingArtists]);
 
   const pickInitial = () => {
@@ -42,35 +42,53 @@ export function ExplorePage(props: ExplorePageProps) {
 
   const [view, setView] = useState<'artists' | 'radio'>('artists');
   const [seed, setSeed] = useState<string>(pickInitial);
+  const [latestOnly, setLatestOnly] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [artists, setArtists] = useState<ArtistSummary[]>([]);
   const [tracks, setTracks] = useState<Track[]>([]);
   const [stations, setStations] = useState<RadioStation[]>([]);
   const [radioQuery, setRadioQuery] = useState('');
 
-  const discover = async (artistOrMood: string) => {
+  const discover = async (artistOrMood: string, targetPage = 1, latest = latestOnly) => {
     const clean = artistOrMood.trim();
     if (!clean) return;
     setView('artists');
-    setLoading(true);
-    setError(null);
     setSeed(clean);
+    if (targetPage === 1) {
+      setLoading(true);
+      setError(null);
+    } else {
+      setLoadingMore(true);
+    }
     try {
-      const res = await api.related(clean, clean);
-      setArtists(res.artists);
-      setTracks(res.tracks);
+      const res = await api.related(clean, clean, targetPage, latest);
+      setPage(targetPage);
+      setHasMore(Boolean(res.hasMore));
+      if (targetPage === 1) {
+        setArtists(res.artists);
+        setTracks(res.tracks);
+      } else {
+        setTracks((prev) => {
+          const seen = new Set(prev.map((t) => t.videoId));
+          return [...prev, ...res.tracks.filter((t) => !seen.has(t.videoId))];
+        });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to discover artists right now.');
     } finally {
       setLoading(false);
+      setLoadingMore(false);
     }
   };
 
   const shuffleArtist = () => {
     const candidates = chipPool.filter((c) => c.toLowerCase() !== seed.toLowerCase());
     const next = candidates[Math.floor(Math.random() * candidates.length)] || DIVERSE_POOL[0]!;
-    void discover(next);
+    void discover(next, 1, latestOnly);
   };
 
   const loadRadio = async (q = '') => {
@@ -88,7 +106,7 @@ export function ExplorePage(props: ExplorePageProps) {
 
   useEffect(() => {
     const next = props.initialArtist || seed;
-    void discover(next);
+    void discover(next, 1, latestOnly);
   }, [props.initialArtist]);
 
   useEffect(() => {
@@ -115,29 +133,41 @@ export function ExplorePage(props: ExplorePageProps) {
               value={seed}
               onChange={(e) => setSeed(e.target.value)}
               placeholder="Artist, genre, or language…"
-              onKeyDown={(e) => e.key === 'Enter' && void discover(seed)}
+              onKeyDown={(e) => e.key === 'Enter' && void discover(seed, 1, latestOnly)}
             />
             <button className="mz-ghost-btn" style={{ flexShrink: 0 }} onClick={shuffleArtist} title="Shuffle Artist" aria-label="Shuffle Artist">
               <Shuffle size={15} />
             </button>
-            <button className="mz-pill-btn" style={{ flexShrink: 0, padding: '10px 14px' }} onClick={() => void discover(seed)}>Go</button>
+            <button className="mz-pill-btn" style={{ flexShrink: 0, padding: '10px 14px' }} onClick={() => void discover(seed, 1, latestOnly)}>Go</button>
           </div>
 
           <div className="mz-hscroll">
+            <button
+              className="mz-ghost-btn"
+              data-active={latestOnly}
+              style={{ flexShrink: 0 }}
+              onClick={() => {
+                const next = !latestOnly;
+                setLatestOnly(next);
+                void discover(seed, 1, next);
+              }}
+            >
+              Latest Only
+            </button>
             {chipPool.map((c) => (
               <button
                 key={c}
                 className="mz-ghost-btn"
                 data-active={c.toLowerCase() === seed.toLowerCase()}
                 style={{ flexShrink: 0 }}
-                onClick={() => void discover(c)}
+                onClick={() => void discover(c, 1, latestOnly)}
               >
                 {c}
               </button>
             ))}
           </div>
 
-          {loading && <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>Discovering different artists &amp; songs…</p>}
+          {loading && <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>Discovering songs &amp; artists…</p>}
           {error && <div className="mz-error-box">{error}</div>}
 
           {artists.length > 0 && (
@@ -149,7 +179,7 @@ export function ExplorePage(props: ExplorePageProps) {
                     key={a.id}
                     className="mz-card mz-card-interactive"
                     style={{ width: 112, padding: 8, textAlign: 'center', flexShrink: 0 }}
-                    onClick={() => void discover(a.name)}
+                    onClick={() => void discover(a.name, 1, latestOnly)}
                   >
                     <img
                       src={a.artwork || 'https://placehold.co/100x100/CBE9FF/0A2540?text=A'}
@@ -157,7 +187,7 @@ export function ExplorePage(props: ExplorePageProps) {
                       style={{ width: 62, height: 62, borderRadius: '50%', objectFit: 'cover', margin: '0 auto 6px', display: 'block', border: '2px solid var(--accent)' }}
                     />
                     <div style={{ fontSize: 11.5, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.name}</div>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--accent-ink)' }}>{a.genre || 'Explore'}</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--accent-ink)' }}>{a.genre || a.language || 'Explore'}</div>
                   </button>
                 ))}
               </div>
@@ -166,7 +196,9 @@ export function ExplorePage(props: ExplorePageProps) {
 
           {tracks.length > 0 && (
             <section>
-              <h3 style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 800 }}>Fresh Tracks for “{seed}”</h3>
+              <h3 style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 800 }}>
+                Tracks for “{seed}” ({tracks.length}{hasMore ? '+' : ''})
+              </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 {tracks.map((t, idx) => (
                   <TrackRow
@@ -180,6 +212,16 @@ export function ExplorePage(props: ExplorePageProps) {
                   />
                 ))}
               </div>
+              {hasMore && (
+                <button
+                  className="mz-ghost-btn"
+                  style={{ width: '100%', marginTop: 10, minHeight: 40 }}
+                  disabled={loadingMore}
+                  onClick={() => void discover(seed, page + 1, latestOnly)}
+                >
+                  {loadingMore ? 'Loading more songs…' : 'Load More Songs'}
+                </button>
+              )}
             </section>
           )}
         </>

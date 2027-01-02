@@ -205,17 +205,29 @@ export class ListenerProfile {
   }
 }
 
+export function recencyScore(year?: number, nowYear = new Date().getFullYear()): number {
+  if (!year || !Number.isFinite(year) || year < 1950) return 0.45;
+  const age = Math.max(0, nowYear - year);
+  if (age <= 1) return 1.0;
+  if (age === 2) return 0.85;
+  if (age === 3) return 0.68;
+  if (age <= 5) return 0.48;
+  if (age <= 8) return 0.28;
+  return 0.08;
+}
+
 export const INITIAL_TASTE_WEIGHTS: readonly number[] = [
   0.2,  // bias
-  1.4,  // candidate rank
-  1.1,  // artist affinity
-  1.3,  // genre affinity
-  1.1,  // language affinity
-  0.8,  // novel artist bonus
-  0.5,  // time of day lift
-  -1.8, // fatigue (heard recently -> push down for fresh daily rotation)
-  -2.0, // negative song score / skip history
-  1.2,  // liked song
+  1.3,  // candidate rank
+  1.3,  // artist affinity
+  1.5,  // genre affinity
+  1.8,  // language affinity (strong personalization)
+  0.75, // novel artist bonus
+  0.45, // time of day lift
+  -1.9, // fatigue (heard recently -> push down for fresh daily rotation)
+  -2.2, // negative song score / skip history
+  1.3,  // liked song
+  1.45, // release freshness (latest 2025-2027 songs prioritized)
 ];
 
 export function scoreCandidate(
@@ -237,6 +249,7 @@ export function scoreCandidate(
     profile.fatigue(track.videoId),
     songScore < 0 ? 1 : 0,
     likedIds.has(track.videoId) ? 1 : 0,
+    recencyScore(track.year, new Date(profile.now).getFullYear()),
   ];
   let z = 0;
   for (let i = 0; i < features.length; i++) {
@@ -265,6 +278,7 @@ export function learnWeights(
     profile.fatigue(track.videoId),
     songScore < 0 ? 1 : 0,
     likedIds.has(track.videoId) ? 1 : 0,
+    recencyScore(track.year, new Date(profile.now).getFullYear()),
   ];
   let z = 0;
   for (let i = 0; i < features.length; i++) z += (next[i] ?? 0) * (features[i] ?? 0);

@@ -1,11 +1,11 @@
 {
   "name": "muzic-unified",
   "version": "1.0.0",
-  "description": "Muzic — Open-source ad-free Spotify alternative fusing OpenTune (NepTune), Spotifusion, and Freyr. Maintained by P. Kundan Choudhary.",
+  "description": "Muzic — Open-source ad-free Spotify alternative fusing OpenTune (NepTune), Spotifusion, and Freyr. Maintained by P. Kundan Chowdary.",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
-  "author": "P. Kundan Choudhary",
+  "author": "P. Kundan Chowdary",
   "scripts": {
     "dev": "node --env-file-if-exists=.env src/services/server/devRunner.mjs",
     "dev:api": "node --env-file-if-exists=.env src/services/server/index.ts",

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/developer-kundan.jpg" width="112" height="112" style="border-radius:50%" alt="P. Kundan Choudhary" />
+  <img src="public/developer-kundan.jpg" width="112" height="112" style="border-radius:50%" alt="P. Kundan Chowdary" />
   <h1>🎵 Muzic — Music Should Be Free For Everyone</h1>
   <p><strong>An open-source, zero-account, ad-free Spotify alternative built to give listeners an upgraded Spotify Premium experience — unlocked for everyone.</strong></p>
 
@@ -16,7 +16,7 @@
 
 > *"Music isn't a luxury tier — it fuels our focus, our workouts, our late-night study sessions, and our best days. Great music belongs to everyone, without paywalls, unskippable ads, or forced sign-ups."*
 
-**Muzic** is created and maintained by **P. Kundan Choudhary** — an **AI Developer** and **Fitness Enthusiast** (creator of **FAH** and **Study Buddy**). Built with a clear philosophy of clean engineering and accessible AI personalization, Muzic delivers **everything users love in Spotify Premium — and goes even further** — inside a luminous **Light Sky Blue & Electric Lime Green** mobile interface:
+**Muzic** is created and maintained by **P. Kundan Chowdary** — an **AI Developer** and **Fitness Enthusiast** (creator of **FAH** and **Study Buddy**). Built with a clear philosophy of clean engineering and accessible AI personalization, Muzic delivers **everything users love in Spotify Premium — and goes even further** — inside a luminous **Light Sky Blue & Electric Lime Green** mobile interface:
 
 - **Zero Mandatory Account:** Open the app and press Play immediately. No sign-up walls, no subscriptions, no intrusive ads.
 - **No Manual Uploads — Always Live:** Trending playlists, global top albums, artist catalogs, new releases, and synced lyrics update automatically from live upstream music catalogs.
@@ -98,10 +98,10 @@ npm run build
 
 - **Zero Media Hosting:** Muzic hosts **zero** copyrighted audio files on developer servers. It functions strictly as a client-side organizer and passthrough player referencing public upstream catalogs.
 - **No DRM Circumvention:** Muzic never bypasses encrypted commercial DRM. Optional user tokens (`sp_dc`, playlists, CSVs) remain strictly in your local browser/device.
-- **Independent & Non-Affiliated (GPL-3.0 "AS IS"):** Maintained independently by **P. Kundan Choudhary** and **not** affiliated with Spotify AB, Apple Inc., Google LLC / YouTube, Deezer, or JioSaavn. Provided "AS IS" under **GNU GPL v3.0** without warranty; upstream media notices should be directed to the respective upstream hosting platform. See [`docs/04-legal/legal-and-licensing.md`](docs/04-legal/legal-and-licensing.md).
+- **Independent & Non-Affiliated (GPL-3.0 "AS IS"):** Maintained independently by **P. Kundan Chowdary** and **not** affiliated with Spotify AB, Apple Inc., Google LLC / YouTube, Deezer, or JioSaavn. Provided "AS IS" under **GNU GPL v3.0** without warranty; upstream media notices should be directed to the respective upstream hosting platform. See [`docs/04-legal/legal-and-licensing.md`](docs/04-legal/legal-and-licensing.md).
 
 ---
 
 <p align="center">
-  <sub>Licensed under GNU GPL v3.0 · Maintained by <b>P. Kundan Choudhary</b> · Legal &amp; Third-Party Attributions (<a href="THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>): built with open-source contributions from OpenTune/NepTune (GPL-3.0), Spotifusion (GPL-3.0), Freyr-JS (Apache-2.0), LRCLIB (MIT), NewPipeExtractor (GPL-3.0), BitChord, and Radio Browser.</sub>
+  <sub>Licensed under GNU GPL v3.0 · Maintained by <b>P. Kundan Chowdary</b> · Legal &amp; Third-Party Attributions (<a href="THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>): built with open-source contributions from OpenTune/NepTune (GPL-3.0), Spotifusion (GPL-3.0), Freyr-JS (Apache-2.0), LRCLIB (MIT), NewPipeExtractor (GPL-3.0), BitChord, and Radio Browser.</sub>
 </p>

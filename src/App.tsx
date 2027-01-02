@@ -29,17 +29,18 @@ export function App() {
   const [trendingArtists, setTrendingArtists] = useState<ArtistSummary[]>([]);
   const [trendingPlaylists, setTrendingPlaylists] = useState<PlaylistSummary[]>([]);
   const [availableUpdate, setAvailableUpdate] = useState<UpdateCheckResult | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
   const store = useMuzicStore(feedTracks);
   const player = useAudioPlayer((track, listenedMs, skipped) => {
     store.recordOutcome(track, listenedMs, skipped);
   });
 
-  const loadHome = () => {
+  const loadHome = (langs: string[] = store.onboarding.languages) => {
     setLoadingFeed(true);
     setFeedError(null);
     return api
-      .home()
+      .home(langs)
       .then((res) => {
         setFeedTracks(res.tracks);
         setTrendingArtists(res.artists);
@@ -53,8 +54,13 @@ export function App() {
       });
   };
 
+  const langKey = store.onboarding.languages.join(',');
+
   useEffect(() => {
-    void loadHome();
+    void loadHome(store.onboarding.languages);
+  }, [langKey]);
+
+  useEffect(() => {
     void checkForAppUpdate()
       .then((res) => { if (res.hasUpdate) setAvailableUpdate(res); })
       .catch(() => {});
@@ -98,6 +104,23 @@ export function App() {
         />
 
         <main className="mz-scroll" inert={anyOverlayOpen || undefined}>
+          {toast && (
+            <div
+              className="mz-card"
+              role="status"
+              style={{
+                marginBottom: 10,
+                padding: '9px 12px',
+                fontSize: 12,
+                fontWeight: 800,
+                color: 'var(--accent-contrast)',
+                background: 'var(--accent-soft)',
+                borderColor: 'var(--accent-ink-soft)',
+              }}
+            >
+              {toast}
+            </div>
+          )}
           {availableUpdate && (
             <div
               className="mz-card"
@@ -247,7 +270,13 @@ export function App() {
         {!store.onboardingDone && (
           <OnboardingModal
             initial={store.onboarding}
-            onComplete={(prefs, tracks) => store.saveOnboarding(prefs, tracks)}
+            onComplete={(prefs, tracks) => {
+              store.saveOnboarding(prefs, tracks);
+              void loadHome(prefs.languages);
+              setPage('home');
+              setToast(`Personalized for ${prefs.languages.slice(0, 3).join(', ') || 'your taste'} (${tracks.length} songs ready)`);
+              window.setTimeout(() => setToast(null), 4000);
+            }}
             onSkip={() => store.saveOnboarding(store.onboarding, [])}
           />
         )}

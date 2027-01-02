@@ -42,7 +42,7 @@ struct AppearanceView: View {
                 Toggle("Lyrics preview", isOn: $lyricsPreview)
             }
             Section("About Muzic") {
-                LabeledContent("Developer", value: "P. Kundan Choudhary")
+                LabeledContent("Developer", value: "P. Kundan Chowdary")
                 Text("AI Developer & Fitness Enthusiast. Creator of FAH, Study Buddy & Muzic — zero-account streaming and personalized daily mixes so music belongs to everyone.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)

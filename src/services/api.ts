@@ -7,27 +7,46 @@ async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+export interface SearchOptions {
+  page?: number;
+  lang?: string;
+  genre?: string;
+  latestOnly?: boolean;
+}
+
 export const api = {
-  home: () =>
-    jsonFetch<{ tracks: Track[]; artists: ArtistSummary[]; playlists: PlaylistSummary[]; source: string }>('/api/home'),
+  home: (languages: string[] = []) => {
+    const qs = languages.length ? `?languages=${encodeURIComponent(languages.join(','))}` : '';
+    return jsonFetch<{ tracks: Track[]; artists: ArtistSummary[]; playlists: PlaylistSummary[]; source: string }>(`/api/home${qs}`);
+  },
   personalizedFeed: (languages: string[], genres: string[], artists: string[]) =>
-    jsonFetch<{ tracks: Track[] }>('/api/personalized-feed', {
+    jsonFetch<{ tracks: Track[]; playlists?: PlaylistSummary[]; artists?: ArtistSummary[] }>('/api/personalized-feed', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ languages, genres, artists }),
     }),
-  search: (q: string) =>
-    jsonFetch<{ tracks: Track[]; artists: ArtistSummary[]; playlists: PlaylistSummary[] }>(
-      `/api/search?q=${encodeURIComponent(q)}`,
-    ),
+  search: (q: string, opts: SearchOptions = {}) => {
+    const params = new URLSearchParams({ q });
+    if (opts.page && opts.page > 1) params.set('page', String(opts.page));
+    if (opts.lang) params.set('lang', opts.lang);
+    if (opts.genre) params.set('genre', opts.genre);
+    if (opts.latestOnly) params.set('latest', '1');
+    return jsonFetch<{ tracks: Track[]; artists: ArtistSummary[]; playlists: PlaylistSummary[]; hasMore?: boolean; page?: number }>(
+      `/api/search?${params.toString()}`,
+    );
+  },
   collection: (id: string) =>
     jsonFetch<{ title: string; subtitle: string; artwork: string; tracks: Track[] }>(
       `/api/collection/${encodeURIComponent(id)}`,
     ),
-  related: (title: string, artist: string) =>
-    jsonFetch<{ tracks: Track[]; artistTracks: Track[]; artists: ArtistSummary[] }>(
-      `/api/related?title=${encodeURIComponent(title)}&artist=${encodeURIComponent(artist)}`,
-    ),
+  related: (title: string, artist: string, page = 1, latestOnly = false) => {
+    const params = new URLSearchParams({ title, artist });
+    if (page > 1) params.set('page', String(page));
+    if (latestOnly) params.set('latest', '1');
+    return jsonFetch<{ tracks: Track[]; artistTracks: Track[]; artists: ArtistSummary[]; hasMore?: boolean }>(
+      `/api/related?${params.toString()}`,
+    );
+  },
   lyrics: (title: string, artist: string, durationSec?: number) =>
     jsonFetch<LyricsResult>(
       `/api/lyrics?title=${encodeURIComponent(title)}&artist=${encodeURIComponent(artist)}&duration=${durationSec || 0}`,

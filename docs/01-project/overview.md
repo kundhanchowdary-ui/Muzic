@@ -1,6 +1,6 @@
 # Muzic Overview & Comparison
 
-**Developer:** P. Kundan Choudhary
+**Developer:** P. Kundan Chowdary
 
 ## Does Muzic Work Without Any Account?
 Yes. Streaming audio comes from public YouTube Music InnerTube, Deezer public charts/previews, Radio Browser (50,000+ stations), and optional user-configured BitChord lossless add-ons. Your history, likes, Daylist, and ML taste weights stay locally on your device.
