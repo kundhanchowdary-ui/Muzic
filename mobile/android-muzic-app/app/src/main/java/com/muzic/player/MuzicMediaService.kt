@@ -35,13 +35,16 @@ class MuzicMediaService : Service() {
 
         @Volatile
         var commandListener: ((String) -> Unit)? = null
+
+        @Volatile
+        var isRunning: Boolean = false
     }
 
     private lateinit var session: MediaSession
     private lateinit var notifManager: NotificationManager
     private val artPool = Executors.newSingleThreadExecutor()
-    private var lastArtUrl: String = ""
-    private var cachedArt: Bitmap? = null
+    @Volatile private var lastArtUrl: String = ""
+    @Volatile private var cachedArt: Bitmap? = null
     private var currentTitle: String = "Muzic"
     private var currentArtist: String = ""
     private var currentPlaying: Boolean = false
@@ -61,6 +64,7 @@ class MuzicMediaService : Service() {
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
         notifManager.createNotificationChannel(channel)
+        isRunning = true
 
         session = MediaSession(this, "MuzicMediaSession").apply {
             setCallback(object : MediaSession.Callback() {
@@ -181,7 +185,7 @@ class MuzicMediaService : Service() {
             .setShowActionsInCompactView(0, 1, 2)
 
         val builder = Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(currentTitle)
             .setContentText(currentArtist.ifBlank { "Muzic" })
             .setContentIntent(openIntent)
@@ -216,6 +220,7 @@ class MuzicMediaService : Service() {
     }
 
     override fun onDestroy() {
+        isRunning = false
         artPool.shutdownNow()
         if (this::session.isInitialized) {
             session.isActive = false

@@ -53,17 +53,20 @@ class MuzicApiService {
             if (id.isNotBlank() && seenTracks.add(id)) rawTracks.add(t)
         }
 
-        // 1. Live JioSaavn daily trending songs strictly per user's selected language(s)!
+        // 1. Live JioSaavn daily trending & recent hits strictly per user's selected language(s)!
+        val recentYear = currentYear - 1
         for (lang in activeLangs.take(4)) {
             if (lang in saavnSupportedLangs) {
                 fetchSaavnTrendingSongs(lang).forEach(::pushTrack)
-                searchSaavnTracks("latest $lang hits $currentYear", 30, 1, lang, "").forEach(::pushTrack)
+                searchSaavnTracks(lang, 30, 1, lang, "").forEach(::pushTrack)
+                searchSaavnTracks("$lang $recentYear", 24, 1, lang, "").forEach(::pushTrack)
                 searchSaavnPlaylists("$lang top hits", 8, 1, lang).forEach { pl ->
                     val pid = pl.optString("id")
                     if (pid.isNotBlank() && seenPlaylists.add(pid)) playlists.put(pl)
                 }
             } else {
-                searchSaavnTracks("latest $lang hits $currentYear", 30, 1, lang, "").forEach(::pushTrack)
+                searchSaavnTracks(lang, 25, 1, "", "").forEach(::pushTrack)
+                searchSaavnTracks("$lang $recentYear", 20, 1, "", "").forEach(::pushTrack)
             }
         }
 
@@ -295,30 +298,41 @@ class MuzicApiService {
             if (id.isNotBlank() && seenT.add(id)) collected.add(t)
         }
 
-        // 1. Live trending strictly in selected languages (24 latest songs per language!)
+        // 1. Live trending & top hits strictly in selected languages (24-40+ tracks per language!)
+        val recentYear = currentYear - 1
         for (lang in langs.take(4)) {
             if (lang in saavnSupportedLangs) {
                 fetchSaavnTrendingSongs(lang).forEach(::pushTrack)
+                searchSaavnTracks(lang, 35, 1, lang, "").forEach(::pushTrack)
+                searchSaavnTracks("$lang $recentYear", 25, 1, lang, "").forEach(::pushTrack)
                 searchSaavnPlaylists("$lang hits", 6, 1, lang).forEach { pl ->
                     if (seenP.add(pl.optString("id"))) playlists.put(pl)
                 }
+            } else {
+                searchSaavnTracks(lang, 25, 1, "", "").forEach(::pushTrack)
+                searchSaavnTracks("$lang $recentYear", 20, 1, "", "").forEach(::pushTrack)
             }
         }
 
         // 2. Favorite artists strictly matched (20+ tracks per selected artist!)
         for (ar in favArtists.take(5)) {
             val strictLang = if (langs.size == 1 && langs[0] in saavnSupportedLangs) langs[0] else ""
-            searchSaavnTracks(ar, 24, 1, strictLang, "").forEach(::pushTrack)
-            searchSaavnTracks("$ar latest $currentYear", 12, 1, strictLang, "").forEach(::pushTrack)
+            searchSaavnTracks(ar, 25, 1, strictLang, "").forEach(::pushTrack)
         }
 
-        // 3. Language + Genre targeted queries (strict language gate!)
+        // 3. Language + Genre targeted queries using clean 1-2 word queries (no '/' breaking JioSaavn!)
         val targetLangs = if (langs.isNotEmpty()) langs.take(3) else listOf("english")
         val targetGenres = if (genres.isNotEmpty()) genres.take(4) else listOf("Pop")
-        for (g in targetGenres) {
-            val lang = targetLangs[collected.size % targetLangs.size]
-            val query = "$lang $g latest songs".trim()
-            searchSaavnTracks(query, 28, 1, if (lang in saavnSupportedLangs) lang else "", g).forEach(::pushTrack)
+        targetGenres.forEachIndexed { idx, rawGenre ->
+            val lang = targetLangs[idx % targetLangs.size]
+            val cleanGenre = rawGenre.split('/', '&').firstOrNull()?.trim().orEmpty().ifBlank { rawGenre }
+            val strictLang = if (lang in saavnSupportedLangs) lang else ""
+            val query = "$lang $cleanGenre".trim()
+            val hits = searchSaavnTracks(query, 28, 1, strictLang, rawGenre)
+            if (hits.size < 6) {
+                searchSaavnTracks(cleanGenre, 24, 1, strictLang, rawGenre).forEach(::pushTrack)
+            }
+            hits.forEach(::pushTrack)
         }
 
         // Sort strictly newest + most popular first so "Made For You" & "Quick Picks" stay fresh!
@@ -376,10 +390,6 @@ class MuzicApiService {
             val id = t.optString("videoId")
             if (id.isBlank() || !seenT.add(id)) return
             if (normLang.isNotBlank() && t.optString("language").lowercase() != normLang) return
-            if (latestOnly) {
-                val yr = t.optInt("year", 0)
-                if (yr in 1950..(currentYear - 4)) return
-            }
             rawTracks.add(t)
         }
 
@@ -415,7 +425,7 @@ class MuzicApiService {
                             previewUrl = item.optString("preview"),
                         )
                         if (normLang.isBlank() || t.optString("language").lowercase() == normLang) {
-                            if (!latestOnly) pushTrack(t)
+                            pushTrack(t)
                         }
                     }
                 }
@@ -452,14 +462,22 @@ class MuzicApiService {
             }
         }
 
+        // Keep strict recent releases when >= 6 exist; otherwise fall back to all results sorted newest-first so cards never return empty
+        val filteredPool = if (latestOnly) {
+            val recent = rawTracks.filter { val yr = it.optInt("year", 0); yr == 0 || yr >= currentYear - 4 }
+            if (recent.size >= 6) recent else rawTracks
+        } else {
+            rawTracks
+        }
+
         // Sort: when latestOnly or browsing genre/mood, sort newest releases + popularity first!
         val ordered = if (latestOnly || genreFilter.isNotBlank()) {
-            rawTracks.sortedWith(
+            filteredPool.sortedWith(
                 compareByDescending<JSONObject> { it.optInt("year", 0) }
                     .thenByDescending { it.optLong("playCount", 0L) },
             )
         } else {
-            rawTracks
+            filteredPool
         }
 
         val tracksOut = JSONArray()
@@ -564,18 +582,19 @@ class MuzicApiService {
         val cleanArtist = artist.split(",", "&", "feat.", "ft.").firstOrNull()?.trim().orEmpty()
         val baseQ = cleanArtist.ifBlank { title }
         val (primary, total) = searchSaavnTracksWithTotal(baseQ, 40, page, "", "")
-        val secondary = if (page == 1) searchSaavnTracks("$baseQ latest songs", 30, 1, "", "") else emptyList()
+        val secondary = if (page == 1) searchSaavnTracks("$baseQ hits", 25, 1, "", "") else emptyList()
 
-        val merged = ArrayList<JSONObject>()
+        val rawMerged = ArrayList<JSONObject>()
         val seen = HashSet<String>()
         for (t in primary + secondary) {
             val id = t.optString("videoId")
-            if (id.isBlank() || !seen.add(id)) continue
-            if (latestOnly) {
-                val yr = t.optInt("year", 0)
-                if (yr in 1950..(currentYear - 4)) continue
-            }
-            merged.add(t)
+            if (id.isNotBlank() && seen.add(id)) rawMerged.add(t)
+        }
+        val merged = if (latestOnly) {
+            val recent = rawMerged.filter { val yr = it.optInt("year", 0); yr == 0 || yr >= currentYear - 4 }
+            if (recent.size >= 4) recent else rawMerged
+        } else {
+            rawMerged
         }
         val ordered = if (latestOnly) {
             merged.sortedWith(compareByDescending<JSONObject> { it.optInt("year", 0) }.thenByDescending { it.optLong("playCount", 0L) })

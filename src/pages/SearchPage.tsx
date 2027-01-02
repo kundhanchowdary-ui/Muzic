@@ -25,22 +25,22 @@ interface BrowseCard {
 }
 
 const BROWSE_CARDS: BrowseCard[] = [
-  { label: 'Pop Hits', query: 'pop hits 2026', lang: 'english', genre: 'Pop', bg: 'linear-gradient(135deg, #c8fff0, #88ebcd)' },
-  { label: 'Hip-Hop & Rap', query: 'hip hop rap hits', lang: 'english', genre: 'Hip-Hop', bg: 'linear-gradient(135deg, #e2f5ff, #a9ddff)' },
-  { label: 'Bollywood & Hindi', query: 'latest hindi bollywood hits', lang: 'hindi', genre: 'Bollywood', bg: 'linear-gradient(135deg, #d8ff9e, #a7f442)' },
-  { label: 'Telugu Hits', query: 'latest telugu songs', lang: 'telugu', genre: 'Tollywood', bg: 'linear-gradient(135deg, #dfffb0, #b4f75c)' },
-  { label: 'Tamil Hits', query: 'latest tamil songs', lang: 'tamil', genre: 'Kollywood', bg: 'linear-gradient(135deg, #c7f0ff, #7ccbff)' },
-  { label: 'Punjabi Pop', query: 'latest punjabi hits', lang: 'punjabi', genre: 'Punjabi Pop', bg: 'linear-gradient(135deg, #c7ebff, #8ed4ff)' },
-  { label: 'Kannada Hits', query: 'latest kannada songs', lang: 'kannada', genre: 'Sandalwood', bg: 'linear-gradient(135deg, #d6ecff, #9ecfff)' },
-  { label: 'Malayalam Hits', query: 'latest malayalam songs', lang: 'malayalam', genre: 'Mollywood', bg: 'linear-gradient(135deg, #c8f5e9, #8ae6c9)' },
-  { label: 'Workout & Gym', query: 'workout gym phonk energy', genre: 'Workout', bg: 'linear-gradient(135deg, #ccff8c, #8ce61c)' },
-  { label: 'R&B & Soul', query: 'r&b soul hits', lang: 'english', genre: 'R&B', bg: 'linear-gradient(135deg, #e4f2ff, #b3daff)' },
-  { label: 'K-Pop & J-Pop', query: 'kpop bts newjeans jungkook', lang: 'korean', genre: 'K-Pop', bg: 'linear-gradient(135deg, #d6ecff, #a2c8ff)' },
-  { label: 'Latin & Reggaeton', query: 'reggaeton bad bunny karol g', lang: 'spanish', genre: 'Reggaeton', bg: 'linear-gradient(135deg, #d7ffb8, #9ef05a)' },
-  { label: 'Afrobeats', query: 'afrobeats burna boy rema', genre: 'Afrobeats', bg: 'linear-gradient(135deg, #d0fff2, #8de6ce)' },
-  { label: 'Lo-Fi & Study', query: 'lofi chill beats study', genre: 'Lo-Fi', bg: 'linear-gradient(135deg, #dcfff7, #9eeedd)' },
-  { label: 'Party & EDM', query: 'edm dance party hits', genre: 'EDM', bg: 'linear-gradient(135deg, #d6ff99, #9bf03a)' },
-  { label: 'Rock & Indie', query: 'indie rock coldplay', genre: 'Rock', bg: 'linear-gradient(135deg, #cfe8ff, #99ccff)' },
+  { label: 'Pop Hits', query: 'english pop', lang: 'english', genre: 'Pop', bg: 'linear-gradient(135deg, #c8fff0, #88ebcd)' },
+  { label: 'Hip-Hop & Rap', query: 'hip hop', genre: 'Hip-Hop', bg: 'linear-gradient(135deg, #e2f5ff, #a9ddff)' },
+  { label: 'Bollywood & Hindi', query: 'hindi 2026', lang: 'hindi', genre: 'Bollywood', bg: 'linear-gradient(135deg, #d8ff9e, #a7f442)' },
+  { label: 'Telugu Hits', query: 'telugu', lang: 'telugu', genre: 'Tollywood', bg: 'linear-gradient(135deg, #dfffb0, #b4f75c)' },
+  { label: 'Tamil Hits', query: 'tamil 2026', lang: 'tamil', genre: 'Kollywood', bg: 'linear-gradient(135deg, #c7f0ff, #7ccbff)' },
+  { label: 'Punjabi Pop', query: 'punjabi 2026', lang: 'punjabi', genre: 'Punjabi Pop', bg: 'linear-gradient(135deg, #c7ebff, #8ed4ff)' },
+  { label: 'Kannada Hits', query: 'kannada 2026', lang: 'kannada', genre: 'Sandalwood', bg: 'linear-gradient(135deg, #d6ecff, #9ecfff)' },
+  { label: 'Malayalam Hits', query: 'malayalam 2026', lang: 'malayalam', genre: 'Mollywood', bg: 'linear-gradient(135deg, #c8f5e9, #8ae6c9)' },
+  { label: 'Workout & Gym', query: 'workout music', genre: 'Workout', bg: 'linear-gradient(135deg, #ccff8c, #8ce61c)' },
+  { label: 'R&B & Soul', query: 'r&b hits', lang: 'english', genre: 'R&B', bg: 'linear-gradient(135deg, #e4f2ff, #b3daff)' },
+  { label: 'K-Pop & J-Pop', query: 'kpop 2026', lang: 'korean', genre: 'K-Pop', bg: 'linear-gradient(135deg, #d6ecff, #a2c8ff)' },
+  { label: 'Latin & Reggaeton', query: 'latin pop', genre: 'Reggaeton', bg: 'linear-gradient(135deg, #d7ffb8, #9ef05a)' },
+  { label: 'Afrobeats', query: 'afrobeats', genre: 'Afrobeats', bg: 'linear-gradient(135deg, #d0fff2, #8de6ce)' },
+  { label: 'Lo-Fi & Study', query: 'lofi chill', genre: 'Lo-Fi', bg: 'linear-gradient(135deg, #dcfff7, #9eeedd)' },
+  { label: 'Party & EDM', query: 'edm dance', genre: 'EDM', bg: 'linear-gradient(135deg, #d6ff99, #9bf03a)' },
+  { label: 'Rock & Indie', query: 'rock hits', genre: 'Rock', bg: 'linear-gradient(135deg, #cfe8ff, #99ccff)' },
 ];
 
 type SearchFilter = 'all' | 'songs' | 'artists' | 'playlists';

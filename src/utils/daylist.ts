@@ -146,8 +146,12 @@ export function buildDailyMixes(options: {
   const usedAcrossMixes = new Set<string>();
   const discoveryRatio = options.discoveryShare ?? 0.35;
   const total = allTracks.length;
-  const daylistLimit = total <= 12 ? Math.max(3, Math.floor(total * 0.4)) : Math.min(25, Math.max(10, Math.floor(total * 0.32)));
-  const mixLimit = total <= 12 ? Math.max(2, Math.floor(total * 0.3)) : Math.min(20, Math.max(8, Math.floor(total * 0.25)));
+  const daylistLimit = total <= 18
+    ? Math.max(3, Math.floor(total * 0.28))
+    : Math.min(22, Math.max(6, Math.floor(total * 0.25)));
+  const mixLimit = total <= 18
+    ? Math.max(2, Math.floor(total * 0.18))
+    : Math.min(15, Math.max(4, Math.floor(total * 0.15)));
 
   const freshFirst = (tracks: Track[]) =>
     [...tracks].sort((a, b) => recencyScore(b.year, nowYear) - recencyScore(a.year, nowYear) || (b.playCount ?? 0) - (a.playCount ?? 0));
@@ -165,7 +169,7 @@ export function buildDailyMixes(options: {
     .sort((a, b) => b.score - a.score)
     .map((x) => x.track);
 
-  const reserveCount = Math.min(6, Math.max(total <= 12 ? 2 : 4, Math.floor(freshScored.length * 0.35)));
+  const reserveCount = Math.min(5, Math.max(total <= 12 ? 2 : 3, Math.floor(freshScored.length * 0.25)));
   const reservedForExplore = new Set(freshScored.slice(0, reserveCount).map((t) => t.videoId));
 
   const takeDistinct = (candidates: Track[], limit: number, excludeIds?: ReadonlySet<string>): Track[] => {
@@ -210,23 +214,7 @@ export function buildDailyMixes(options: {
     generatedAt: nowMs,
   });
 
-  // 2. New & Fresh For You (strictly latest 2024-2027 releases!)
-  const latestPool = freshFirst(allTracks.filter((t) => !t.year || t.year >= nowYear - 3));
-  const newPicked = takeDistinct(spaceArtists(seededShuffle(latestPool.slice(0, 30), daySeed + 13)), mixLimit);
-  if (newPicked.length >= 2) {
-    mixes.push({
-      id: 'new-and-fresh',
-      kind: 'repeat',
-      title: `New & Fresh ${topLang ? `${topLang} ` : ''}Hits`,
-      subtitle: 'Brand-new and recent releases matching your profile',
-      badge: 'LATEST',
-      accent: '#9bff26',
-      tracks: newPicked,
-      generatedAt: nowMs,
-    });
-  }
-
-  // 3. Explore Different Artists (different fresh voices in your language/genre!)
+  // 2. Explore Different Artists (different fresh voices in your language/genre!)
   const explorePool = freshScored.filter((t) => !usedAcrossMixes.has(t.videoId));
   const explorePicked = takeDistinct(
     spaceArtists(seededShuffle(explorePool.length ? explorePool : allTracks, daySeed + 99)),
@@ -245,7 +233,47 @@ export function buildDailyMixes(options: {
     });
   }
 
-  // 4. Language Radar (one dedicated mix per selected/top language!)
+  // 3. Genre Mixes (prioritized before generic shelves so every chosen genre gets its own Mix!)
+  profile.topGenres(3).forEach((g, i) => {
+    const tokens = g.name.toLowerCase().split(/[\s/&]+/).filter((w) => w.length >= 2);
+    const matching = freshFirst(
+      allTracks.filter((t) => {
+        const hay = `${t.genre || ''} ${t.title} ${t.album || ''}`.toLowerCase();
+        return tokens.some((tok) => hay.includes(tok));
+      }),
+    );
+    const picked = takeDistinct(spaceArtists(seededShuffle(matching, daySeed + i * 19)), mixLimit);
+    if (picked.length >= 2) {
+      mixes.push({
+        id: `genre-${g.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+        kind: 'genre',
+        title: `${g.name} Mix`,
+        subtitle: `Distinct ${g.name} picks for today`,
+        badge: 'GENRE',
+        accent: '#6bd600',
+        tracks: picked,
+        generatedAt: nowMs,
+      });
+    }
+  });
+
+  // 4. New & Fresh For You (strictly latest 2024-2027 releases!)
+  const latestPool = freshFirst(allTracks.filter((t) => !t.year || t.year >= nowYear - 3));
+  const newPicked = takeDistinct(spaceArtists(seededShuffle(latestPool.slice(0, 30), daySeed + 13)), mixLimit);
+  if (newPicked.length >= 2) {
+    mixes.push({
+      id: 'new-and-fresh',
+      kind: 'repeat',
+      title: `New & Fresh ${topLang ? `${topLang} ` : ''}Hits`,
+      subtitle: 'Brand-new and recent releases matching your profile',
+      badge: 'LATEST',
+      accent: '#9bff26',
+      tracks: newPicked,
+      generatedAt: nowMs,
+    });
+  }
+
+  // 5. Language Radar (one dedicated mix per selected/top language!)
   const radarLangs = chosenLangs.size > 0
     ? [...chosenLangs].slice(0, 3)
     : profile.topLanguages(2).map((l) => l.name);
@@ -260,25 +288,6 @@ export function buildDailyMixes(options: {
         subtitle: `Latest ${lang} hits updated daily`,
         badge: 'LANGUAGE',
         accent: '#3f8200',
-        tracks: picked,
-        generatedAt: nowMs,
-      });
-    }
-  });
-
-  // 5. Genre Mixes (distinct tracks matching genre!)
-  profile.topGenres(3).forEach((g, i) => {
-    const gLow = g.name.toLowerCase();
-    const matching = freshFirst(allTracks.filter((t) => (t.genre || '').toLowerCase().includes(gLow) || `${t.title} ${t.album || ''}`.toLowerCase().includes(gLow)));
-    const picked = takeDistinct(spaceArtists(seededShuffle(matching, daySeed + i * 19)), mixLimit);
-    if (picked.length >= 2) {
-      mixes.push({
-        id: `genre-${gLow.replace(/[^a-z0-9]+/g, '-')}`,
-        kind: 'genre',
-        title: `${g.name} Mix`,
-        subtitle: `Distinct ${g.name} picks for today`,
-        badge: 'GENRE',
-        accent: '#6bd600',
         tracks: picked,
         generatedAt: nowMs,
       });

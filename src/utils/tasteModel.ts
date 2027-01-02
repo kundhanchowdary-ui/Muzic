@@ -154,7 +154,17 @@ export class ListenerProfile {
 
   genreAffinity(genre?: string): number {
     if (!genre) return 0;
-    const raw = Math.max(0, this.genreScores.get(genre.trim()) ?? 0);
+    const target = genre.trim().toLowerCase();
+    let raw = Math.max(0, this.genreScores.get(genre.trim()) ?? 0);
+    if (raw === 0 && target) {
+      for (const [k, v] of this.genreScores.entries()) {
+        if (v <= 0) continue;
+        const tokens = k.toLowerCase().split(/[\s/&]+/).filter((w) => w.length >= 2);
+        if (tokens.some((tok) => target.includes(tok) || tok.includes(target))) {
+          raw = Math.max(raw, v);
+        }
+      }
+    }
     return this.maxGenreScore <= 1e-9 ? 0 : clamp(Math.log1p(raw) / Math.log1p(this.maxGenreScore), 0, 1);
   }
 

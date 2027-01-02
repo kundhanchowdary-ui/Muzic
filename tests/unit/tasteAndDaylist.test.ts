@@ -159,4 +159,22 @@ describe('Daylist & Taste Intelligence', () => {
     expect(daylist!.tracks.every((t) => t.language === 'Telugu')).toBe(true);
     expect(classics ? classics.tracks.every((t) => (t.year ?? 0) < 2021) : true).toBe(true);
   });
+
+  it('builds slash-separated Genre Mixes (e.g. Hip-Hop / Rap) cleanly', () => {
+    const onboarding = { languages: ['English'], genres: ['Hip-Hop / Rap'], artists: [] };
+    const pool: Track[] = [
+      ...Array.from({ length: 8 }, (_, i) => ({
+        ...makeTrack(`hh-${i}`, `Rap Anthem ${i}`, `MC ${i}`, 'Hip-Hop', 'English'),
+        year: 2026,
+      })),
+      ...Array.from({ length: 6 }, (_, i) => ({
+        ...makeTrack(`pop-${i}`, `Pop Cut ${i}`, `Singer ${i}`, 'Pop', 'English'),
+        year: 2026,
+      })),
+    ];
+    const mixes = buildDailyMixes({ history: [], liked: [], discoveryPool: pool, onboarding });
+    const genreMix = mixes.find((m) => m.kind === 'genre');
+    expect(genreMix).toBeDefined();
+    expect(genreMix!.title).toContain('Hip-Hop / Rap');
+  });
 });

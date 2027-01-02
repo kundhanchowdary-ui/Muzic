@@ -75,11 +75,14 @@ function loadPersisted(): PersistedState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_PERSISTED;
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    const mergedWeights = Array.isArray(parsed.weights)
+      ? INITIAL_TASTE_WEIGHTS.map((def, i) => (typeof parsed.weights![i] === 'number' ? parsed.weights![i]! : def))
+      : [...INITIAL_TASTE_WEIGHTS];
     // Migrate legacy pre-turntable `'classic'` choice once while keeping user history/library
     if (!parsed.vinylDefaulted) {
-      return { ...INITIAL_PERSISTED, ...parsed, playerStyle: 'vinyl', vinylDefaulted: true };
+      return { ...INITIAL_PERSISTED, ...parsed, weights: mergedWeights, playerStyle: 'vinyl', vinylDefaulted: true };
     }
-    return { ...INITIAL_PERSISTED, ...parsed };
+    return { ...INITIAL_PERSISTED, ...parsed, weights: mergedWeights };
   } catch {
     return INITIAL_PERSISTED;
   }

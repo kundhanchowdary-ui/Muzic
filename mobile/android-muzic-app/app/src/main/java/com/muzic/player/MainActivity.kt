@@ -56,10 +56,10 @@ class MainActivity : Activity() {
                 putExtra("positionMs", positionMs.toLong().coerceAtLeast(0L))
             }
             try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    startForegroundService(svc)
-                } else {
+                if (MuzicMediaService.isRunning || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
                     startService(svc)
+                } else {
+                    startForegroundService(svc)
                 }
             } catch (_: Exception) {
             }
